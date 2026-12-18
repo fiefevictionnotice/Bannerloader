@@ -76,6 +76,24 @@ public static class InstallRecordStore
         return manifest.Files.All(file => installed.TryGetValue(file.Path, out var hash) && hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>The feed's files this install does not have yet: missing from the record, or recorded with another hash.</summary>
+    public static (int Files, long Bytes) PendingChanges(InstallRecord record, ModpackManifest manifest)
+    {
+        var installed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in record.Files)
+            installed[file.Path] = file.Sha256;
+        var count = 0;
+        long bytes = 0;
+        foreach (var file in manifest.Files)
+        {
+            if (installed.TryGetValue(file.Path, out var hash) && hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
+                continue;
+            count++;
+            bytes += file.Size;
+        }
+        return (count, bytes);
+    }
+
     public static string PathFor(string gamePath)
     {
         var canonical = Path.GetFullPath(gamePath).TrimEnd(Path.DirectorySeparatorChar).ToLowerInvariant();

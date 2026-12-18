@@ -1087,6 +1087,11 @@ public sealed class MainWindowViewModel : Observable
         StatusLabel = T("statusWorking");
     }
 
+    private string PendingDetail(InstallRecord record, ModpackManifest manifest)
+    {
+        var (files, bytes) = InstallRecordStore.PendingChanges(record, manifest);
+        return T("pendingDetail", files.ToString("N0"), manifest.Files.Count.ToString("N0"), FormatBytes(bytes));
+    }
     private (string Headline, string Detail) Describe(GateDecision decision)
     {
         var installed = InstalledModpackVersion();
@@ -1100,6 +1105,7 @@ public sealed class MainWindowViewModel : Observable
             PlayBlock.Checking => (T("checking"), T("checkingDetail")),
             PlayBlock.Offline => (T(_feedRejected ? "feedRejected" : "offline"), _feedTimedOut ? T("feedTimeout") : string.IsNullOrEmpty(_checkError) ? T("offlineFallback") : _checkError!),
             PlayBlock.NotInstalled => (T("notInstalled"), T("notInstalledDetail", remote)),
+            PlayBlock.UpdateRequired when _record != null && _manifest != null && _filesIntact == true => (T("updateRequired"), PendingDetail(_record, _manifest)),
             PlayBlock.UpdateRequired when installed == remote => (T("updateRequired"), T("newBuildDetail", remote)),
             PlayBlock.UpdateRequired => (T("updateRequired"), T("updateRequiredDetail", installed ?? "", remote)),
             PlayBlock.FilesChanged when !_checkSucceeded => (T("filesChangedOffline"), T("filesChangedOfflineDetail")),

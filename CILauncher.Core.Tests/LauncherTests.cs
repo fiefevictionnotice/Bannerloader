@@ -171,6 +171,13 @@ public class LauncherTests
     }
 
     [Fact]
+    public void Update_counts_only_the_files_the_install_lacks()
+    {
+        var record = new InstallRecord { Files = { new RecordedFile { Path = "Modules/A/a.dll", Size = 10, Sha256 = "AA" }, new RecordedFile { Path = "Modules/A/b.dll", Size = 20, Sha256 = "bb" } } };
+        var manifest = new ModpackManifest { Files = { new ModpackFile { Path = "Modules/A/a.dll", Size = 10, Sha256 = "aa" }, new ModpackFile { Path = "Modules/A/b.dll", Size = 25, Sha256 = "cc" }, new ModpackFile { Path = "Modules/A/new.txt", Size = 3, Sha256 = "dd" } } };
+        Assert.Equal((2, 28L), InstallRecordStore.PendingChanges(record, manifest));
+    }
+    [Fact]
     public void Play_is_blocked_until_the_live_version_matches()
     {
         var mismatch = VersionGate.Decide(Ready with
