@@ -69,7 +69,7 @@ public static class GameLauncher
                 UseShellExecute = false
             }
         };
-        start.Environment["CI_LAUNCHER_CHECKED"] = "1";
+        start.Environment["BANNERLOADER_CHECKED"] = "1";
         return start;
     }
 
@@ -143,7 +143,7 @@ public static class GameLauncher
             return;
         try
         {
-            var directory = Path.Combine(localAppData, "CILauncher");
+            var directory = Path.Combine(localAppData, "BannerloaderModManager");
             Directory.CreateDirectory(directory);
             File.Copy(LauncherPaths.JoinRequestPath, Path.Combine(directory, "join.json"), overwrite: true);
         }
@@ -166,7 +166,7 @@ public static class GameLauncher
             return;
         try
         {
-            var path = Path.Combine(localAppData, "CILauncher", "join.json");
+            var path = Path.Combine(localAppData, "BannerloaderModManager", "join.json");
             if (File.Exists(path))
                 File.Delete(path);
         }

@@ -78,16 +78,7 @@ public partial class MainWindow : Window
     {
         Process.Start(new ProcessStartInfo
         {
-            FileName = "https://coronasibericas.com/",
-            UseShellExecute = true
-        });
-    }
-
-    private void OnOpenWorkshop(object sender, MouseButtonEventArgs e)
-    {
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = "https://steamcommunity.com/sharedfiles/filedetails/?id=" + GameLocator.WorkshopModpackItemId,
+            FileName = "https://na-bl.com/",
             UseShellExecute = true
         });
     }

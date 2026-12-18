@@ -8,11 +8,11 @@ public static partial class LaunchSelection
         => !string.IsNullOrWhiteSpace(id) && ModuleIdPattern.IsMatch(id);
 
     /// <summary>
-    /// Native, Multiplayer and CI Modpack are always loaded. Extra ids are the mods the player ticked.
+    /// Native, Multiplayer and the Bloodhold mods are always loaded. Extra ids are the mods the player ticked.
     /// </summary>
     public static string Build(IEnumerable<string>? extraModuleIds)
     {
-        var ids = new List<string> { GameLocator.ModpackModuleId };
+        var ids = new List<string> { GameLocator.ArmoryModuleId, GameLocator.ModpackModuleId };
         if (extraModuleIds != null)
         {
             foreach (var raw in extraModuleIds)
@@ -22,7 +22,8 @@ public static partial class LaunchSelection
                     continue;
                 if (id!.Equals("Native", StringComparison.OrdinalIgnoreCase)
                     || id.Equals("Multiplayer", StringComparison.OrdinalIgnoreCase)
-                    || id.Equals(GameLocator.ModpackModuleId, StringComparison.OrdinalIgnoreCase))
+                    || GameLocator.IsManaged(id)
+                    || GameLocator.IsRetired(id))
                     continue;
                 ids.Add(id);
             }

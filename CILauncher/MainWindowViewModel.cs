@@ -30,10 +30,12 @@ public sealed class MainWindowViewModel : Observable
         {
             AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
         };
+        // .NET Framework allows two connections per server unless told otherwise, whatever the settings page says.
+        ServicePointManager.DefaultConnectionLimit = 32;
         var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("CIModpackLauncher/1.0");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("BannerloaderModManager/1.0");
         _http = http;
-        _manifests = new ManifestClient(http);
+        _manifests = new ManifestClient(http, FeedTrust.BuiltIn, LauncherPaths.FeedStatePath);
         _installer = new ModpackInstaller(http);
         PrimaryCommand = new AsyncCommand(PrimaryAsync);
         SettingsCommand = new AsyncCommand(OpenSettingsAsync);
@@ -108,7 +110,9 @@ public sealed class MainWindowViewModel : Observable
     private string _unpackPathText = "";
     private string _steamPathText = "Not selected";
     private bool _showModpack = true;
-    private bool _showServerTab = true;
+    // Joining a server straight from here needs code inside the mod that reads join.json. Bloodhold Event
+    // has none, so the Servers tab stays hidden until it does. Set this to true to bring the tab back.
+    private bool _showServerTab = false;
     private bool _showServers;
     private bool _showSettings;
     private bool _showSetup;
@@ -120,6 +124,7 @@ public sealed class MainWindowViewModel : Observable
     private bool _settingsFromServers;
     private string _serverStatus = "";
     private bool _feedTimedOut;
+    private bool _feedRejected;
     private int _serverOnline;
     private int _serverTotal;
     private int _serverAdded;
@@ -382,7 +387,35 @@ public sealed class MainWindowViewModel : Observable
         ShowProgress = false;
         ShowWorking(T("checking"), T("checkingDetail"));
         await RefreshAsync(cancellationToken).ConfigureAwait(true);
+        await AdoptExistingInstallAsync(cancellationToken).ConfigureAwait(true);
     });
+
+    /// <summary>
+    /// Mods of the live version that this launcher didn't install (Nexus, a manual copy): check every file
+    /// against the signed list and, if all match, remember them as installed. Reads only; a mismatch leaves
+    /// the "not checked yet" state, where the player decides.
+    /// </summary>
+    private async Task AdoptExistingInstallAsync(CancellationToken cancellationToken)
+    {
+        if (_manifest == null || _record != null || !GameLocator.IsGameRoot(Settings.GamePath))
+            return;
+        if (!string.Equals(InstalledModpackVersion(), _manifest.Version, StringComparison.Ordinal))
+            return;
+
+        var target = CurrentInstallTarget();
+        var bad = await _installer.VerifyAsync(_manifest, target, new Progress<InstallProgress>(OnProgress), cancellationToken).ConfigureAwait(true);
+        ShowProgress = false;
+        if (bad != null)
+        {
+            Log.Info($"found {_manifest.Version} not installed by this launcher; first file that differs: {bad}");
+            return;
+        }
+
+        InstallRecordStore.Save(RecordFromManifest(target));
+        _record = InstallRecordStore.TryLoad(target.Root);
+        _filesIntact = true;
+        Log.Info($"found {_manifest.Version} not installed by this launcher; all {_manifest.Files.Count} files match, kept as they are");
+    }
 
     private Task UpdateAsync() => RunAsync(async cancellationToken =>
     {
@@ -399,6 +432,26 @@ public sealed class MainWindowViewModel : Observable
         ShowProgress = true;
         var progress = new Progress<InstallProgress>(OnProgress);
         var target = CurrentInstallTarget();
+        if (Settings.ReviewUpdates)
+        {
+            // Opt-in: nothing is downloaded until the player has seen what changes and said yes.
+            var plan = await InstallPlanner.BuildAsync(_manifest, target, _record, progress, cancellationToken).ConfigureAwait(true);
+            var summary = UpdateSummary.Describe(_manifest, _manifestUri, plan, InstalledModpackVersion());
+            var answer = System.Windows.MessageBox.Show(
+                summary + Environment.NewLine + Environment.NewLine + T("reviewAsk"),
+                T("reviewTitle"),
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question,
+                System.Windows.MessageBoxResult.No);
+            if (answer != System.Windows.MessageBoxResult.Yes)
+            {
+                Log.Info($"update to {_manifest.Version} declined in review");
+                throw new OperationCanceledException();
+            }
+
+            Log.Info($"update to {_manifest.Version} approved in review; signed by {_manifest.SignedBy?.Fingerprint}");
+        }
+
         var result = await _installer.InstallAsync(
             _manifest,
             _manifestUri,
@@ -414,7 +467,7 @@ public sealed class MainWindowViewModel : Observable
         ShowProgress = false;
         var installed = InstalledModpackVersion();
         if (!string.Equals(installed, _manifest.Version, StringComparison.Ordinal))
-            throw new InvalidOperationException(T("workshopStill", string.IsNullOrEmpty(installed) ? T("noModpack") : installed));
+            throw new InvalidOperationException(T("modulesStill", string.IsNullOrEmpty(installed) ? T("noModpack") : installed));
         Log.Info($"installed {_manifest.Version}; downloaded {result.DownloadedFiles}; reused {result.ReusedFiles}; removed {result.RemovedFiles}");
     });
 
@@ -501,6 +554,7 @@ public sealed class MainWindowViewModel : Observable
             var uri = FeedAddress.Parse(url);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            _feedRejected = false;
             _manifest = await _manifests.GetAsync(uri, timeout.Token).ConfigureAwait(true);
             _manifestUri = uri;
             _checkSucceeded = true;
@@ -517,6 +571,7 @@ public sealed class MainWindowViewModel : Observable
         {
             _checkSucceeded = false;
             _feedTimedOut = false;
+            _feedRejected = ex is ManifestException { TrustFailure: true };
             _checkError = ex.Message;
             Log.Error("feed", ex);
         }
@@ -633,7 +688,7 @@ public sealed class MainWindowViewModel : Observable
         {
             InstallPhase.Scanning => T("checkingFiles"),
             InstallPhase.Cleaning => T("cleaning"),
-            _ => CurrentInstallTarget().Workshop ? T("unpackingWorkshop") : T("unpackingModules")
+            _ => T("unpackingModules")
         }, name);
         ProgressText = progress.TotalFiles > 0
             ? $"{progress.CompletedFiles} / {progress.TotalFiles}"
@@ -699,9 +754,11 @@ public sealed class MainWindowViewModel : Observable
             PlayBlock.None => (UiAction.Play, T("play")),
             PlayBlock.NotInstalled => (UiAction.Update, T("download")),
             PlayBlock.UpdateRequired => (UiAction.Update, T("update")),
+            PlayBlock.FilesChanged when _record == null && _checkSucceeded => (UiAction.Update, T("checkFiles")),
             PlayBlock.FilesChanged => (UiAction.Update, T("repair")),
             PlayBlock.NoFeed => (UiAction.Settings, T("enterFeed")),
             PlayBlock.NoGame => (UiAction.Browse, T("selectSteamBtn")),
+            PlayBlock.ArmoryMissing => (UiAction.Update, T("repair")),
             PlayBlock.Offline or PlayBlock.GameVersionMismatch or PlayBlock.AlreadyRunning => (UiAction.Check, T("retry")),
             _ => (UiAction.None, T("pleaseWait"))
         };
@@ -727,7 +784,9 @@ public sealed class MainWindowViewModel : Observable
             RequiredGameVersion = null,
             Busy = false,
             GameRunning = GameLauncher.IsBannerlordRunning(),
-            JustLaunched = _justLaunched
+            JustLaunched = _justLaunched,
+            ArmoryInstalled = !GameLocator.IsGameRoot(Settings.GamePath) || GameLocator.HasArmory(Settings.GamePath!),
+            SameBuild = _record == null || _manifest == null || InstallRecordStore.MatchesFeed(_record, _manifest)
         });
     }
 
@@ -762,16 +821,15 @@ public sealed class MainWindowViewModel : Observable
             return;
         }
 
-        var home = GameLocator.LocateModpack(Settings.GamePath!, Settings.SteamPath);
-        var target = CurrentInstallTarget();
+        var home = GameLocator.LocateModpack(Settings.GamePath!);
         ShowFound = true;
-        UnpackPathText = target.Workshop ? target.Root : Path.Combine(Settings.GamePath!, "Modules");
+        UnpackPathText = Path.Combine(Settings.GamePath!, "Modules");
         var chosen = new HashSet<string>(Settings.SelectedModuleIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         var favourites = new HashSet<string>(Settings.FavouriteModuleIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         var order = 0;
         foreach (var module in GameLocator.ListLaunchModules(Settings.GamePath!, Settings.SteamPath))
         {
-            var required = module.Id.Equals(GameLocator.ModpackModuleId, StringComparison.OrdinalIgnoreCase);
+            var required = GameLocator.IsManaged(module.Id);
             LaunchMods.Add(new LaunchModChoice(module.Id, module.Name, required, chosen.Contains(module.Id), favourites.Contains(module.Id), order++, SaveLaunchSelection));
         }
 
@@ -779,7 +837,7 @@ public sealed class MainWindowViewModel : Observable
 
         if (home == null)
         {
-            FoundText = target.Workshop ? T("foundWorkshopPending") : T("foundNotInstalled");
+            FoundText = T("foundNotInstalled");
             return;
         }
 
@@ -814,7 +872,7 @@ public sealed class MainWindowViewModel : Observable
     {
         if (!GameLocator.IsGameRoot(Settings.GamePath))
             return null;
-        return GameLocator.LocateModpack(Settings.GamePath!, Settings.SteamPath)?.Module.Version;
+        return GameLocator.LocateModpack(Settings.GamePath!)?.Module.Version;
     }
 
     private bool? FilesLookIntact()
@@ -1037,12 +1095,15 @@ public sealed class MainWindowViewModel : Observable
         {
             PlayBlock.Busy => (T("working"), T("workingDetail")),
             PlayBlock.NoGame => (T("selectSteam"), T("selectSteamDetail")),
+            PlayBlock.ArmoryMissing => (T("armoryMissing"), T("armoryMissingDetail")),
             PlayBlock.NoFeed => (T("feedMissing"), T("feedMissingDetail")),
             PlayBlock.Checking => (T("checking"), T("checkingDetail")),
-            PlayBlock.Offline => (T("offline"), _feedTimedOut ? T("feedTimeout") : string.IsNullOrEmpty(_checkError) ? T("offlineFallback") : _checkError!),
+            PlayBlock.Offline => (T(_feedRejected ? "feedRejected" : "offline"), _feedTimedOut ? T("feedTimeout") : string.IsNullOrEmpty(_checkError) ? T("offlineFallback") : _checkError!),
             PlayBlock.NotInstalled => (T("notInstalled"), T("notInstalledDetail", remote)),
+            PlayBlock.UpdateRequired when installed == remote => (T("updateRequired"), T("newBuildDetail", remote)),
             PlayBlock.UpdateRequired => (T("updateRequired"), T("updateRequiredDetail", installed ?? "", remote)),
             PlayBlock.FilesChanged when !_checkSucceeded => (T("filesChangedOffline"), T("filesChangedOfflineDetail")),
+            PlayBlock.FilesChanged when _record == null => (T("unverified"), T("unverifiedDetail")),
             PlayBlock.FilesChanged => (T("filesChanged"), T("filesChangedDetail")),
             PlayBlock.AlreadyRunning when _justLaunched => (T("starting"), T("startingDetail")),
             PlayBlock.AlreadyRunning => (T("gameOpen"), T("gameOpenDetail")),

@@ -9,6 +9,8 @@ public sealed class LauncherSettings
     public string? GamePath { get; set; }
     public int DownloadConcurrency { get; set; } = 8;
     public bool RequireOnlineCheck { get; set; } = true;
+    /// <summary>Opt-in. Shows what an update changes and asks before anything is downloaded.</summary>
+    public bool ReviewUpdates { get; set; }
     public List<string> SelectedModuleIds { get; set; } = new();
     public List<string> FavouriteModuleIds { get; set; } = new();
     public string Language { get; set; } = "en";
@@ -16,12 +18,13 @@ public sealed class LauncherSettings
 
 public static class LauncherPaths
 {
-    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CILauncher");
+    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BannerloaderModManager");
     public static string SettingsPath => Path.Combine(Root, "settings.json");
     public static string LogPath => Path.Combine(Root, "launcher.log");
     public static string ExecutablePathFile => Path.Combine(Root, "launcher.path");
     public static string ServersPath => Path.Combine(Root, "servers.json");
     public static string JoinRequestPath => Path.Combine(Root, "join.json");
+    public static string FeedStatePath => Path.Combine(Root, "feed-state.json");
 
     public static string? CurrentExecutable() => IoCompat.ProcessPath();
 

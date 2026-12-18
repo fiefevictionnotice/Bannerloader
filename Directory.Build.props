@@ -3,5 +3,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <!-- Keeps the builder's folder path (and Windows user name) out of the files players download. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>
 </Project>

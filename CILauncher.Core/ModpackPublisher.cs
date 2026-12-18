@@ -4,13 +4,19 @@ namespace CILauncher.Core;
 
 public sealed class PublishRequest
 {
-    /// <summary>Optional check. The published version is always the CI_EVENT SubModule.xml Version.</summary>
+    /// <summary>Optional check. The published version is always the BHMod SubModule.xml Version.</summary>
     public string? Version { get; init; }
     public string? GameVersion { get; init; }
     public string? Notes { get; init; }
     public string? LaunchArguments { get; init; }
     public required string OutputDirectory { get; init; }
     public required IReadOnlyList<ModuleMap> Maps { get; init; }
+
+    /// <summary>
+    /// Signs the manifest bytes (ECDSA P-256, SHA-256, fixed r||s form). The result is written as
+    /// manifest.json.sig. Launchers refuse a feed without it.
+    /// </summary>
+    public Func<byte[], byte[]>? Sign { get; init; }
 }
 
 public sealed class ModuleMap
@@ -53,8 +59,15 @@ public static class ModpackPublisher
             }
         }
 
-        var json = ManifestJson.Write(staged.Manifest);
-        await IoCompat.WriteTextAsync(Path.Combine(output, "manifest.json"), json, cancellationToken).ConfigureAwait(false);
+        var manifestBytes = new System.Text.UTF8Encoding(false).GetBytes(ManifestJson.Write(staged.Manifest));
+        var manifestPath = Path.Combine(output, "manifest.json");
+        var signaturePath = manifestPath + ".sig";
+        // Never leave a new manifest beside an old signature.
+        if (File.Exists(signaturePath))
+            File.Delete(signaturePath);
+        File.WriteAllBytes(manifestPath, manifestBytes);
+        if (request.Sign != null)
+            File.WriteAllText(signaturePath, Convert.ToBase64String(request.Sign(manifestBytes)), new System.Text.UTF8Encoding(false));
 
         var keep = staged.Files.Select(file => file.File.Sha256).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var blob in Directory.EnumerateFiles(blobDirectory))
@@ -86,9 +99,9 @@ public static class ModpackPublisher
             if (identity.Id != null && identity.Id.Equals(GameLocator.ModpackModuleId, StringComparison.OrdinalIgnoreCase))
             {
                 if (string.IsNullOrWhiteSpace(identity.Version))
-                    throw new InvalidOperationException("CI Modpack SubModule.xml has no Version. Set <Version value=\"v1.9.0.1\"/> on the module whose Id is CI_EVENT.");
+                    throw new InvalidOperationException("Bloodhold Event's SubModule.xml has no Version. Set <Version value=\"v2.9.0\"/> on the module whose Id is BHMod.");
                 if (modpackVersion != null && !modpackVersion.Equals(identity.Version, StringComparison.Ordinal))
-                    throw new InvalidOperationException("Two CI_EVENT folders declare different Version values.");
+                    throw new InvalidOperationException("Two BHMod folders declare different Version values.");
                 modpackVersion = identity.Version;
             }
 
@@ -125,13 +138,13 @@ public static class ModpackPublisher
         if (files.Count == 0)
             throw new InvalidOperationException("The mapped folders had no files to publish.");
         if (string.IsNullOrWhiteSpace(modpackVersion))
-            throw new InvalidOperationException("The publish must include the CI Modpack module, the folder whose SubModule.xml Id is CI_EVENT.");
+            throw new InvalidOperationException("The publish must include Bloodhold Event, the folder whose SubModule.xml Id is BHMod.");
         if (!string.IsNullOrWhiteSpace(request.Version)
             && !request.Version.Trim().Equals(modpackVersion, StringComparison.Ordinal))
             throw new InvalidOperationException($"SubModule.xml says {modpackVersion}, but --version is {request.Version.Trim()}. Bump the Version in that file and publish it.");
 
         var arguments = string.IsNullOrWhiteSpace(request.LaunchArguments)
-            ? BuildLaunchArguments(new[] { GameLocator.ModpackModuleId })
+            ? BuildLaunchArguments(new[] { GameLocator.ArmoryModuleId, GameLocator.ModpackModuleId })
             : request.LaunchArguments.Trim();
 
         var manifest = new ModpackManifest

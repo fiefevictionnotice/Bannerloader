@@ -8,8 +8,6 @@ public sealed class ModpackHome
 {
     public required InstalledModule Module { get; init; }
     public required string Directory { get; init; }
-    public required bool Workshop { get; init; }
-    public string? ItemId { get; init; }
 }
 
 public sealed record InstalledModule
@@ -57,11 +55,23 @@ public static partial class GameLocator
     public const string BannerlordFolderName = "Mount & Blade II Bannerlord";
     public const string BannerlordAppId = "261550";
 
-    /// <summary>The only module the launcher starts. Name in SubModule.xml is "CI Modpack".</summary>
-    public const string ModpackModuleId = "CI_EVENT";
+    /// <summary>Bloodhold Event. Its SubModule.xml version is the version of the whole feed.</summary>
+    public const string ModpackModuleId = "BHMod";
 
-    /// <summary>Steam Workshop file id of CI Modpack. The folder is workshop/content/261550/3245522442.</summary>
-    public const string WorkshopModpackItemId = "3245522442";
+    /// <summary>Bloodhold Armory. BHMod needs it. It comes from the same feed.</summary>
+    public const string ArmoryModuleId = "BH.Armory";
+
+    /// <summary>The only folders under Modules that a feed may write to or clean up.</summary>
+    public static readonly IReadOnlyList<string> ManagedModuleIds = new[] { ArmoryModuleId, ModpackModuleId };
+
+    /// <summary>The old HCA/HRBH Event mod. Loading it beside Bloodhold breaks both, so it is never offered.</summary>
+    public static readonly IReadOnlyList<string> RetiredModuleIds = new[] { "HCAMod", "HCAMod.Armory" };
+
+    public static bool IsManaged(string? id)
+        => id != null && ManagedModuleIds.Any(managed => managed.Equals(id, StringComparison.OrdinalIgnoreCase));
+
+    public static bool IsRetired(string? id)
+        => id != null && RetiredModuleIds.Any(retired => retired.Equals(id, StringComparison.OrdinalIgnoreCase));
 
     public static bool IsGameRoot(string? path)
     {
@@ -191,7 +201,8 @@ public static partial class GameLocator
 
     /// <summary>
     /// Mods the player can add to a multiplayer launch. Native and Multiplayer are omitted because they always load.
-    /// Includes Modules and Steam Workshop items. CI Modpack is included so the list can show it as required.
+    /// Includes Modules and Steam Workshop items. The Bloodhold mods are included so the list can show them as
+    /// required. The old HCA/HRBH mods are left out.
     /// </summary>
     public static IReadOnlyList<InstalledModule> ListLaunchModules(string gamePath, string? steamPath = null)
     {
@@ -201,7 +212,8 @@ public static partial class GameLocator
             if (module == null || !LaunchSelection.IsSafeId(module.Id))
                 return;
             if (module.Id.Equals("Native", StringComparison.OrdinalIgnoreCase)
-                || module.Id.Equals("Multiplayer", StringComparison.OrdinalIgnoreCase))
+                || module.Id.Equals("Multiplayer", StringComparison.OrdinalIgnoreCase)
+                || IsRetired(module.Id))
                 return;
             found.TryAdd(module.Id, module);
         }
@@ -212,7 +224,7 @@ public static partial class GameLocator
             Consider(module);
 
         return found.Values
-            .OrderBy(module => module.Id.Equals(ModpackModuleId, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .OrderBy(module => module.Id.Equals(ModpackModuleId, StringComparison.OrdinalIgnoreCase) ? 0 : IsManaged(module.Id) ? 1 : 2)
             .ThenBy(module => module.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -227,40 +239,59 @@ public static partial class GameLocator
     }
 
     /// <summary>
-    /// The CI Modpack the player is actually running. A subscribed Workshop copy wins over Modules\CI_EVENT,
-    /// because Steam loads workshop/content/261550/&lt;item&gt; with SubModule.xml at the root of that folder.
+    /// The copy this launcher keeps up to date: the one in Modules. The game loads that one even when the
+    /// player is also subscribed on the Workshop, so Workshop folders are never written to.
     /// </summary>
-    public static ModpackHome? LocateModpack(string gamePath, string? steamPath = null)
+    public static ModpackHome? LocateModpack(string gamePath)
     {
-        var workshop = FindWorkshopCopies(gamePath, steamPath)
-            .OrderByDescending(copy => copy.ItemId != null && copy.ItemId.Equals(WorkshopModpackItemId, StringComparison.Ordinal))
-            .FirstOrDefault();
-        if (workshop != null)
-            return workshop;
-
         var local = FindModpack(gamePath);
         if (local == null)
             return null;
         return new ModpackHome
         {
             Module = local,
-            Directory = Path.Combine(gamePath, "Modules", local.Folder),
-            Workshop = false
+            Directory = Path.Combine(gamePath, "Modules", local.Folder)
         };
     }
 
     public static InstallTarget ChooseInstallTarget(string gamePath, string? steamPath = null)
-    {
-        var home = LocateModpack(gamePath, steamPath);
-        if (home?.Workshop == true)
-            return InstallTarget.WorkshopItem(home.Directory);
-        if (home != null)
-            return InstallTarget.Game(gamePath);
+        => InstallTarget.Game(gamePath, FindLocalCopies(gamePath, steamPath));
 
-        var known = FindWorkshopItemDirectory(gamePath, steamPath, WorkshopModpackItemId);
-        if (known != null && WorkshopFolderAcceptsModpack(known))
-            return InstallTarget.WorkshopItem(known);
-        return InstallTarget.Game(gamePath);
+    public static bool HasArmory(string gamePath)
+        => File.Exists(Path.Combine(gamePath, "Modules", ArmoryModuleId, "SubModule.xml"));
+
+    /// <summary>
+    /// Other copies of these mods already on this PC: Workshop downloads and the old HCA/HRBH versions, which
+    /// hold most of the same files. Installs read from them, never change them, and check every file's hash.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> FindLocalCopies(string gamePath, string? steamPath)
+    {
+        var copies = ManagedModuleIds.ToDictionary(id => id, _ => new List<string>(), StringComparer.OrdinalIgnoreCase);
+        void Consider(string directory)
+        {
+            var id = TryReadModule(directory)?.Id;
+            if (id == null)
+                return;
+            if (id.Equals(ArmoryModuleId, StringComparison.OrdinalIgnoreCase) || id.Equals("HCAMod.Armory", StringComparison.OrdinalIgnoreCase))
+                copies[ArmoryModuleId].Add(Path.GetFullPath(directory));
+            else if (id.Equals(ModpackModuleId, StringComparison.OrdinalIgnoreCase) || id.Equals("HCAMod", StringComparison.OrdinalIgnoreCase))
+                copies[ModpackModuleId].Add(Path.GetFullPath(directory));
+        }
+
+        foreach (var root in WorkshopContentRoots(gamePath, steamPath).Concat(new[] { Path.Combine(gamePath, "Modules") }))
+        {
+            try
+            {
+                foreach (var directory in Directory.EnumerateDirectories(root))
+                    Consider(directory);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Only a shortcut. Anything not found here is downloaded.
+            }
+        }
+
+        return copies.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value, StringComparer.OrdinalIgnoreCase);
     }
 
     public static IReadOnlyList<string> WorkshopContentRoots(string gamePath, string? steamPath)
@@ -477,54 +508,6 @@ public static partial class GameLocator
                     yield return module;
             }
         }
-    }
-
-    private static IEnumerable<ModpackHome> FindWorkshopCopies(string gamePath, string? steamPath)
-    {
-        foreach (var root in WorkshopContentRoots(gamePath, steamPath))
-        {
-            IEnumerable<string> directories;
-            try
-            {
-                directories = Directory.EnumerateDirectories(root);
-            }
-            catch
-            {
-                continue;
-            }
-
-            foreach (var directory in directories)
-            {
-                var module = TryReadModule(directory);
-                if (module == null || !module.Id.Equals(ModpackModuleId, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                yield return new ModpackHome
-                {
-                    Module = module,
-                    Directory = Path.GetFullPath(directory),
-                    Workshop = true,
-                    ItemId = Path.GetFileName(directory)
-                };
-            }
-        }
-    }
-
-    private static string? FindWorkshopItemDirectory(string gamePath, string? steamPath, string itemId)
-    {
-        foreach (var root in WorkshopContentRoots(gamePath, steamPath))
-        {
-            var directory = Path.Combine(root, itemId);
-            if (Directory.Exists(directory))
-                return Path.GetFullPath(directory);
-        }
-
-        return null;
-    }
-
-    private static bool WorkshopFolderAcceptsModpack(string directory)
-    {
-        var module = TryReadModule(directory);
-        return module == null || module.Id.Equals(ModpackModuleId, StringComparison.OrdinalIgnoreCase);
     }
 
     private static InstalledModule? TryReadModule(string directory)

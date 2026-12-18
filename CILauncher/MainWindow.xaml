@@ -3,16 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:CILauncher"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="Coronas Ibéricas"
+        Title="Bannerloader - Bloodhold Event"
         Width="1120" Height="760"
         MinWidth="1000" MinHeight="680"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         ResizeMode="CanResize"
-        Background="#0C0B0A"
+        Background="#0E151C"
         UseLayoutRounding="True"
         FontFamily="Segoe UI"
-        Icon="pack://application:,,,/Assets/CI_logo.ico">
+        Icon="pack://application:,,,/Assets/Logo.ico">
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
@@ -24,17 +24,17 @@
         <local:ServerMetaConverter x:Key="Meta"/>
     </Window.Resources>
     <Grid>
-        <Image Source="pack://application:,,,/Assets/site-bg.png" Stretch="UniformToFill" IsHitTestVisible="False"/>
+        <Image Source="pack://application:,,,/Assets/Background.png" Stretch="UniformToFill" IsHitTestVisible="False"/>
         <Border IsHitTestVisible="False">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                    <GradientStop Color="#EE0C0907" Offset="0"/>
-                    <GradientStop Color="#990C0907" Offset="0.42"/>
-                    <GradientStop Color="#E60C0907" Offset="1"/>
+                    <GradientStop Color="#EE0E151C" Offset="0"/>
+                    <GradientStop Color="#990E151C" Offset="0.42"/>
+                    <GradientStop Color="#E60E151C" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
-        <Border BorderBrush="#66C4A35A" BorderThickness="1">
+        <Border BorderBrush="#669ADCF5" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="64"/>
@@ -42,7 +42,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Background="#CC0C0907" MouseLeftButtonDown="OnHeaderPressed">
+                <Grid Grid.Row="0" Background="#CC0E151C" MouseLeftButtonDown="OnHeaderPressed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -51,13 +51,13 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" Margin="22,0,16,0" VerticalAlignment="Center">
-                        <Image Source="pack://application:,,,/Assets/CI_logo.png" Width="34" Height="40" Stretch="Uniform" Margin="0,0,12,0"/>
+                        <Image Source="pack://application:,,,/Assets/Logo.png" Width="34" Height="40" Stretch="Uniform" Margin="0,0,12,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="CORONAS IBÉRICAS" Style="{StaticResource Brand}"/>
+                            <TextBlock Text="BANNERLOADER" Style="{StaticResource Brand}"/>
                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=LauncherSubtitle}" Style="{StaticResource Kicker}" Margin="1,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
-                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#66100C09" BorderBrush="#66C4A35A" BorderThickness="1" Padding="2"
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#6617212B" BorderBrush="#669ADCF5" BorderThickness="1" Padding="2"
                             Visibility="{Binding ShowServerTab, Converter={StaticResource Vis}}">
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource Tab}" Content="{Binding Source={x:Static local:UiText.S}, Path=Modpack}" Command="{Binding ShowModpackCommand}" Tag="{Binding ShowModpack, Converter={StaticResource On}}"/>
@@ -94,11 +94,11 @@
                                 <Border>
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#756C62"/>
+                                            <Setter Property="Background" Value="#6C8092"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Background" Value="#6FCF97"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Background" Value="#E2B657"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Background" Value="#E07A6A"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Background" Value="#74DDB0"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Background" Value="#F2A541"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Background" Value="#FF8A73"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
@@ -107,20 +107,20 @@
                                     <Border HorizontalAlignment="Left" Padding="10,4">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#2A2622"/>
+                                                <Setter Property="Background" Value="#26333F"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Background" Value="#6FCF97"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Background" Value="#E2B657"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Background" Value="#E07A6A"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Background" Value="#74DDB0"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Background" Value="#F2A541"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Background" Value="#FF8A73"/></DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding StatusLabel}" FontFamily="Segoe UI" FontSize="11" FontWeight="SemiBold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#E8DCC8"/>
+                                                    <Setter Property="Foreground" Value="#DDE9F1"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsIdle}" Value="False"><Setter Property="Foreground" Value="#0A0806"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsIdle}" Value="False"><Setter Property="Foreground" Value="#0E151C"/></DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
@@ -131,11 +131,11 @@
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource Display}">
                                                 <Setter Property="FontSize" Value="30"/>
                                                 <Setter Property="Margin" Value="0,10,0,0"/>
-                                                <Setter Property="Foreground" Value="#E8DCC8"/>
+                                                <Setter Property="Foreground" Value="#DDE9F1"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Foreground" Value="#8EE0B0"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Foreground" Value="#E2B657"/></DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Foreground" Value="#E07A6A"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsOk}" Value="True"><Setter Property="Foreground" Value="#A3EBCB"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsWarn}" Value="True"><Setter Property="Foreground" Value="#F2A541"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsBad}" Value="True"><Setter Property="Foreground" Value="#FF8A73"/></DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
@@ -170,10 +170,10 @@
                                                                         Visibility="{Binding CanToggle, Converter={StaticResource Vis}}"/>
                                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False"
                                                                             Visibility="{Binding Required, Converter={StaticResource Vis}}">
-                                                                    <Border Width="16" Height="16" Background="#C4A35A" Margin="1,0,6,0" VerticalAlignment="Center">
-                                                                        <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="#0A0806" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                                                    <Border Width="16" Height="16" Background="#9ADCF5" Margin="1,0,6,0" VerticalAlignment="Center">
+                                                                        <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="#0E151C" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
                                                                     </Border>
-                                                                    <TextBlock Text="{Binding Label}" Foreground="#F4EFE8" FontSize="14" VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="{Binding Label}" Foreground="#EEF4F8" FontSize="14" VerticalAlignment="Center"/>
                                                                 </StackPanel>
                                                                 <Button Grid.Column="1" Style="{StaticResource Star}" Content="★" Command="{Binding ToggleFavouriteCommand}"
                                                                         Visibility="{Binding CanFavourite, Converter={StaticResource Vis}}" ToolTip="{Binding FavouriteTip}"/>
@@ -193,18 +193,18 @@
                                             <Border>
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#E2B657"/>
+                                                        <Setter Property="Background" Value="#F2A541"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding VersionsMatch}" Value="True"><Setter Property="Background" Value="#6FCF97"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding VersionsMatch}" Value="True"><Setter Property="Background" Value="#74DDB0"/></DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
                                             </Border>
                                             <Grid Grid.Column="1" Margin="16,14">
                                                 <StackPanel Visibility="{Binding VersionsMatch, Converter={StaticResource Vis}}">
-                                                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Live}" Style="{StaticResource Kicker}" Foreground="#6FCF97"/>
+                                                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Live}" Style="{StaticResource Kicker}" Foreground="#74DDB0"/>
                                                     <TextBlock Text="{Binding RemoteVersionText}" Style="{StaticResource Display}" FontSize="22" Margin="0,2,0,0"/>
-                                                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=UpToDate}" Style="{StaticResource Body}" FontSize="13" Foreground="#6FCF97" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=UpToDate}" Style="{StaticResource Body}" FontSize="13" Foreground="#74DDB0" Margin="0,4,0,0"/>
                                                 </StackPanel>
                                                 <Grid Visibility="{Binding VersionsMatch, Converter={StaticResource Vis}, ConverterParameter=invert}">
                                                     <Grid.ColumnDefinitions>
@@ -214,12 +214,12 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Installed}" Style="{StaticResource Kicker}"/>
-                                                        <TextBlock Text="{Binding InstalledVersionText}" FontSize="22" FontWeight="SemiBold" Foreground="#C8BEB2"/>
+                                                        <TextBlock Text="{Binding InstalledVersionText}" FontSize="22" FontWeight="SemiBold" Foreground="#C3D1DC"/>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="1" Text="→" Margin="16,0" VerticalAlignment="Center" Foreground="#E2B657" FontSize="20"/>
+                                                    <TextBlock Grid.Column="1" Text="→" Margin="16,0" VerticalAlignment="Center" Foreground="#F2A541" FontSize="20"/>
                                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Live}" Style="{StaticResource Kicker}" Foreground="#E2B657"/>
-                                                        <TextBlock Text="{Binding RemoteVersionText}" FontSize="22" FontWeight="SemiBold" Foreground="#E2B657"/>
+                                                        <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Live}" Style="{StaticResource Kicker}" Foreground="#F2A541"/>
+                                                        <TextBlock Text="{Binding RemoteVersionText}" FontSize="22" FontWeight="SemiBold" Foreground="#F2A541"/>
                                                     </StackPanel>
                                                 </Grid>
                                             </Grid>
@@ -247,17 +247,17 @@
                                             <TextBlock Text="{Binding SteamPathText, Converter={StaticResource Wrap}}" Style="{StaticResource Prose}" LineHeight="18" Margin="0,6,0,0"/>
                                             <Button Content="{Binding Source={x:Static local:UiText.S}, Path=ChangeFolder}" Style="{StaticResource Link}" Command="{Binding BrowseCommand}" IsEnabled="{Binding SideEnabled}" Margin="0,6,0,0"/>
                                         </StackPanel>
-                                        <Border Height="1" Background="#2C2824" Margin="0,2"/>
+                                        <Border Height="1" Background="#2C3B49" Margin="0,2"/>
                                         <StackPanel Margin="0,12,0,10">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Bannerlord}" Style="{StaticResource Kicker}"/>
                                             <TextBlock Text="{Binding GameVersionText}" Style="{StaticResource Display}" FontSize="22" Margin="0,4,0,0"/>
                                         </StackPanel>
-                                        <Border Height="1" Background="#2C2824" Margin="0,2"/>
+                                        <Border Height="1" Background="#2C3B49" Margin="0,2"/>
                                         <StackPanel Margin="0,12,0,10">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=UnpacksInto}" Style="{StaticResource Kicker}"/>
                                             <TextBlock Text="{Binding UnpackPathText, Converter={StaticResource Wrap}}" Style="{StaticResource Prose}" LineHeight="18" Margin="0,6,0,0"/>
                                         </StackPanel>
-                                        <Border Height="1" Background="#2C2824" Margin="0,2"/>
+                                        <Border Height="1" Background="#2C3B49" Margin="0,2"/>
                                         <StackPanel Margin="0,12,0,14">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=LastUpdated}" Style="{StaticResource Kicker}"/>
                                             <TextBlock Text="{Binding PublishedText}" Style="{StaticResource Display}" FontSize="16" Margin="0,4,0,0"/>
@@ -308,8 +308,8 @@
                                                     <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
                                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Display}" FontSize="15"/>
-                                                <Border Grid.Column="1" Background="#100F0D" Padding="6,2" Margin="12,1,0,0" VerticalAlignment="Top">
-                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#A79C90">
+                                                <Border Grid.Column="1" Background="#0E151C" Padding="6,2" Margin="12,1,0,0" VerticalAlignment="Top">
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#A9BAC7">
                                                         <TextBlock.Text>
                                                             <MultiBinding Converter="{StaticResource Badge}">
                                                                 <Binding Path="Local"/>
@@ -391,7 +391,7 @@
 
                     <local:SettingsView x:Name="SettingsPane" Margin="28,18,28,8" Visibility="{Binding ShowSettings, Converter={StaticResource Vis}}"/>
 
-                    <Border Background="#F20C0907" Visibility="{Binding ShowSetup, Converter={StaticResource Vis}}" Padding="36,20">
+                    <Border Background="#F20E151C" Visibility="{Binding ShowSetup, Converter={StaticResource Vis}}" Padding="36,20">
                         <Border Style="{StaticResource Card}" Padding="28,24" MaxWidth="760" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel>
@@ -402,22 +402,8 @@
                                             <ColumnDefinition Width="32"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#C4A35A">
-                                            <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0806" FontWeight="SemiBold" FontSize="13"/>
-                                        </Border>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupWorkshopk}" Style="{StaticResource Prose}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupWorkshop}" Style="{StaticResource Body}" FontSize="13" LineHeight="18" Margin="0,3,0,0"/>
-                                            <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupWorkshopLink}" Style="{StaticResource Body}" FontSize="13" Foreground="#C4A35A" Cursor="Hand" Margin="0,3,0,0" MouseLeftButtonDown="OnOpenWorkshop"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,14">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="32"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#C4A35A">
-                                            <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0806" FontWeight="SemiBold" FontSize="13"/>
+                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9ADCF5">
+                                            <TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0E151C" FontWeight="SemiBold" FontSize="13"/>
                                         </Border>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupStep1k}" Style="{StaticResource Prose}" FontWeight="SemiBold"/>
@@ -429,8 +415,8 @@
                                             <ColumnDefinition Width="32"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#C4A35A">
-                                            <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0806" FontWeight="SemiBold" FontSize="13"/>
+                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9ADCF5">
+                                            <TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0E151C" FontWeight="SemiBold" FontSize="13"/>
                                         </Border>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupStep2k}" Style="{StaticResource Prose}" FontWeight="SemiBold"/>
@@ -442,8 +428,8 @@
                                             <ColumnDefinition Width="32"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#C4A35A">
-                                            <TextBlock Text="4" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0A0806" FontWeight="SemiBold" FontSize="13"/>
+                                        <Border Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#9ADCF5">
+                                            <TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0E151C" FontWeight="SemiBold" FontSize="13"/>
                                         </Border>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=SetupStep3k}" Style="{StaticResource Prose}" FontWeight="SemiBold"/>
@@ -456,7 +442,7 @@
                                             <TextBlock Text="{Binding SuggestedSteamText, Converter={StaticResource Wrap}}" Style="{StaticResource Prose}" LineHeight="18" Margin="0,6,0,0"/>
                                         </StackPanel>
                                     </Border>
-                                    <TextBlock Text="{Binding SetupError}" Foreground="#E58B7B" Style="{StaticResource Prose}" LineHeight="18" Margin="0,0,0,14" Visibility="{Binding HasSetupError, Converter={StaticResource Vis}}"/>
+                                    <TextBlock Text="{Binding SetupError}" Foreground="#FF8A73" Style="{StaticResource Prose}" LineHeight="18" Margin="0,0,0,14" Visibility="{Binding HasSetupError, Converter={StaticResource Vis}}"/>
                                     <StackPanel Orientation="Horizontal" Visibility="{Binding HasSuggestedSteam, Converter={StaticResource Vis}}">
                                         <Button Style="{StaticResource Primary}" Content="{Binding Source={x:Static local:UiText.S}, Path=SetupUse}" MinWidth="180" Command="{Binding UseSuggestedSteamCommand}"/>
                                         <Button Style="{StaticResource Ghost}" Content="{Binding Source={x:Static local:UiText.S}, Path=SetupChooseOther}" MinWidth="220" Margin="10,0,0,0" Command="{Binding BrowseCommand}"/>
@@ -469,7 +455,7 @@
                     </Border>
                 </Grid>
 
-                <Border Grid.Row="2" BorderBrush="#66C4A35A" BorderThickness="0,1,0,0" Padding="28,14,28,18" Background="#E60C0907">
+                <Border Grid.Row="2" BorderBrush="#669ADCF5" BorderThickness="0,1,0,0" Padding="28,14,28,18" Background="#E60E151C">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -478,11 +464,12 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=Website}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
-                            <TextBlock Text="coronasibericas.com" Style="{StaticResource Body}" Foreground="#C4A35A" Cursor="Hand" VerticalAlignment="Center" Margin="6,0,0,0" MouseLeftButtonDown="OnOpenSite"/>
+                            <TextBlock Text="na-bl.com" Style="{StaticResource Body}" Foreground="#9ADCF5" Cursor="Hand" VerticalAlignment="Center" Margin="6,0,0,0" MouseLeftButtonDown="OnOpenSite"/>
+                            <TextBlock Text="Based on CI Modpack Launcher by Sam / Coronas Ibéricas" Style="{StaticResource Body}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" Margin="16,0,0,0"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" Text="{Binding Error}" Foreground="#E58B7B" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="16,0"
+                        <TextBlock Grid.Column="1" Text="{Binding Error}" Foreground="#FF8A73" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="16,0"
                                    Visibility="{Binding ShowLauncherError, Converter={StaticResource Vis}}"/>
-                        <TextBlock x:Name="SettingsFooterError" Grid.Column="1" Foreground="#E58B7B" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="16,0"
+                        <TextBlock x:Name="SettingsFooterError" Grid.Column="1" Foreground="#FF8A73" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="16,0"
                                    Visibility="{Binding ShowSettings, Converter={StaticResource Vis}}"/>
                         <Button Grid.Column="2" Style="{StaticResource Primary}" Content="{Binding PrimaryLabel}" Command="{Binding PrimaryCommand}" IsEnabled="{Binding PrimaryEnabled}"
                                 Visibility="{Binding ShowPlayFooter, Converter={StaticResource Vis}}"/>

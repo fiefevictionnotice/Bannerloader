@@ -67,6 +67,15 @@ public static class InstallRecordStore
         return true;
     }
 
+    /// <summary>False when the feed holds a newer build than the one installed, even if the version text is the same.</summary>
+    public static bool MatchesFeed(InstallRecord record, ModpackManifest manifest)
+    {
+        if (record.Files.Count != manifest.Files.Count)
+            return false;
+        var installed = record.Files.ToDictionary(file => file.Path, file => file.Sha256, StringComparer.OrdinalIgnoreCase);
+        return manifest.Files.All(file => installed.TryGetValue(file.Path, out var hash) && hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static string PathFor(string gamePath)
     {
         var canonical = Path.GetFullPath(gamePath).TrimEnd(Path.DirectorySeparatorChar).ToLowerInvariant();

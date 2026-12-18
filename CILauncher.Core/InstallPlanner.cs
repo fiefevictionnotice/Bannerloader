@@ -83,7 +83,7 @@ public static class InstallPlanner
             foreach (var absolute in IoCompat.Walk(directory, ignoreInaccessible: true))
             {
                 var name = Path.GetFileName(absolute);
-                if (name.EndsWith(".ci-partial", StringComparison.OrdinalIgnoreCase))
+                if (name.EndsWith(".bml-partial", StringComparison.OrdinalIgnoreCase))
                     continue;
                 var relative = IoCompat.Relative(target.Root, absolute).Replace('\\', '/');
                 if (ModpackLauncher.IsBundledPath(relative) || known.Contains(relative))

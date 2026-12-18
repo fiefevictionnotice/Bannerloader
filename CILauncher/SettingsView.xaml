@@ -31,10 +31,12 @@
                     <Slider x:Name="Threads" Minimum="1" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,8,0,4" ValueChanged="OnThreadsChanged"/>
                     <CheckBox x:Name="OnlineCheck" Content="{Binding Source={x:Static local:UiText.S}, Path=RequireCheck}" Margin="0,4,0,0"/>
                     <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=RequireHelp}" Style="{StaticResource Body}" FontSize="13" LineHeight="18" Margin="0,8,0,0"/>
+                    <CheckBox x:Name="ReviewCheck" Content="{Binding Source={x:Static local:UiText.S}, Path=ReviewCheck}" Margin="0,14,0,0"/>
+                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=ReviewHelp}" Style="{StaticResource Body}" FontSize="13" LineHeight="18" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource Card}" Padding="16">
+            <Border Style="{StaticResource Card}" Padding="16" Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=FeedUrl}" Style="{StaticResource Kicker}"/>
                     <TextBox x:Name="FeedBox" Style="{StaticResource Field}" Margin="0,8,0,0"/>

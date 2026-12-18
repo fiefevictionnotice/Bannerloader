@@ -2,8 +2,11 @@ namespace CILauncher.Core;
 
 public static class FeedAddress
 {
-    public static string? Resolve(string? configured)
-        => string.IsNullOrWhiteSpace(configured) ? null : configured.Trim();
+    /// <summary>Built in so players have nothing to set up. A ManifestUrl in settings.json overrides it for testing.</summary>
+    public const string DefaultManifestUrl = "https://pub-4311a9e777e54f76b3cf147522a9d6e7.r2.dev/bloodhold/manifest.json";
+
+    public static string Resolve(string? configured)
+        => string.IsNullOrWhiteSpace(configured) ? DefaultManifestUrl : configured.Trim();
 
     public static Uri Parse(string url)
     {

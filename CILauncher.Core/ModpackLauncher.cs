@@ -7,7 +7,7 @@ namespace CILauncher.Core;
 public static class ModpackLauncher
 {
     public const string FolderName = "Launcher";
-    public const string FileName = "CIModpackLauncher.exe";
+    public const string FileName = "BannerloaderModManager.exe";
 
     public static bool IsBundledPath(string relativePath)
     {

@@ -12,6 +12,10 @@ public sealed class ModpackManifest
     public DateTimeOffset? PublishedAt { get; set; }
     public LaunchSpec Launch { get; set; } = new();
     public List<ModpackFile> Files { get; set; } = new();
+
+    /// <summary>Set by ManifestClient after the signature check. Never read from the feed.</summary>
+    [JsonIgnore]
+    public FeedKey? SignedBy { get; set; }
 }
 
 public sealed class LaunchSpec
@@ -68,4 +72,7 @@ public sealed class ManifestException : Exception
     public ManifestException(string message) : base(message)
     {
     }
+
+    /// <summary>True when the feed was reached but failed the signature or rollback check.</summary>
+    public bool TrustFailure { get; init; }
 }

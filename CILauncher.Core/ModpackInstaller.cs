@@ -6,7 +6,12 @@ namespace CILauncher.Core;
 
 public sealed class ModpackInstaller
 {
+    private const int Attempts = 5;
+    private static readonly TimeSpan StallLimit = TimeSpan.FromSeconds(60);
     private readonly HttpClient _http;
+
+    /// <summary>First wait before a retry. Doubles each time. Tests shorten it.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(2);
 
     public ModpackInstaller(HttpClient http) => _http = http;
 
@@ -58,22 +63,35 @@ public sealed class ModpackInstaller
             {
                 failure.Token.ThrowIfCancellationRequested();
                 var destination = target.Absolute(file.Path);
-                var partial = destination + ".ci-partial";
-                await DownloadPartialAsync(
-                    file,
-                    manifestUri,
-                    partial,
-                    (bytes, network) =>
+                var partial = destination + ".bml-partial";
+                long counted = 0;
+                // position is how much of this file is on disk, so a retry never counts bytes twice.
+                void OnPosition(long position, long fromNetwork)
+                {
+                    lock (sync)
                     {
-                        lock (sync)
+                        completedBytes += position - counted;
+                        counted = position;
+                        networkBytes += fromNetwork;
+                        Report(file.Path, force: false);
+                    }
+                }
+
+                if (!await CopyLocalAsync(file, target, partial, OnPosition, failure.Token).ConfigureAwait(false))
+                {
+                    for (var attempt = 1; ; attempt++)
+                    {
+                        try
                         {
-                            completedBytes += bytes;
-                            if (network)
-                                networkBytes += bytes;
-                            Report(file.Path, force: false);
+                            await DownloadPartialAsync(file, manifestUri, partial, OnPosition, failure.Token).ConfigureAwait(false);
+                            break;
                         }
-                    },
-                    failure.Token).ConfigureAwait(false);
+                        catch (Exception ex) when (attempt < Attempts && IsConnectionProblem(ex) && !failure.IsCancellationRequested)
+                        {
+                            await Task.Delay(TimeSpan.FromTicks(RetryDelay.Ticks << (attempt - 1)), failure.Token).ConfigureAwait(false);
+                        }
+                    }
+                }
 
                 lock (sync)
                 {
@@ -111,7 +129,7 @@ public sealed class ModpackInstaller
         {
             cancellationToken.ThrowIfCancellationRequested();
             var destination = target.Absolute(file.Path);
-            var partial = destination + ".ci-partial";
+            var partial = destination + ".bml-partial";
             if (!File.Exists(partial))
                 throw new IOException($"Download for {file.Path} did not finish.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -136,7 +154,7 @@ public sealed class ModpackInstaller
         {
             if (!Directory.Exists(directory))
                 continue;
-            foreach (var partial in Directory.EnumerateFiles(directory, "*.ci-partial", SearchOption.AllDirectories))
+            foreach (var partial in Directory.EnumerateFiles(directory, "*.bml-partial", SearchOption.AllDirectories))
                 InstalledFile.Delete(partial);
             DeleteEmptyDirectories(directory);
         }
@@ -167,11 +185,47 @@ public sealed class ModpackInstaller
         return null;
     }
 
+    /// <summary>A dropped or stalled connection. Bad content is never retried here.</summary>
+    private static bool IsConnectionProblem(Exception exception)
+        => exception is HttpRequestException or InterruptedDownloadException
+           || exception is IOException && exception.InnerException is System.Net.Sockets.SocketException;
+
+    private static async Task<bool> CopyLocalAsync(
+        ModpackFile file,
+        InstallTarget target,
+        string partial,
+        Action<long, long> onPosition,
+        CancellationToken cancellationToken)
+    {
+        foreach (var candidate in target.LocalCandidates(file))
+        {
+            try
+            {
+                // Checked first, so a different file never costs the player a half-finished download.
+                if (!file.Sha256.Equals(await Hashing.Sha256FileAsync(candidate, cancellationToken).ConfigureAwait(false), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(partial)!);
+                using var input = new FileStream(candidate, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await WriteVerifiedAsync(file, partial, input, 0, (position, _) => onPosition(position, 0), cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Different content, or Steam has it open. Download it instead.
+                if (File.Exists(partial))
+                    File.Delete(partial);
+                onPosition(0, 0);
+            }
+        }
+
+        return false;
+    }
+
     private async Task DownloadPartialAsync(
         ModpackFile file,
         Uri manifestUri,
         string partial,
-        Action<long, bool> onBytes,
+        Action<long, long> onPosition,
         CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(partial)!);
@@ -189,7 +243,7 @@ public sealed class ModpackInstaller
                 var hash = await Hashing.Sha256FileAsync(partial, cancellationToken).ConfigureAwait(false);
                 if (hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
-                    onBytes(file.Size, false);
+                    onPosition(file.Size, 0);
                     return;
                 }
 
@@ -205,7 +259,7 @@ public sealed class ModpackInstaller
                 File.Delete(partial);
 
             using var input = new FileStream(blob.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
-            await WriteVerifiedAsync(file, partial, input, 0, bytes => onBytes(bytes, false), cancellationToken).ConfigureAwait(false);
+            await WriteVerifiedAsync(file, partial, input, 0, (position, _) => onPosition(position, 0), cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -222,19 +276,21 @@ public sealed class ModpackInstaller
         else if (existing > 0 && response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
         {
             File.Delete(partial);
-            await DownloadPartialAsync(file, manifestUri, partial, onBytes, cancellationToken).ConfigureAwait(false);
+            await DownloadPartialAsync(file, manifestUri, partial, onPosition, cancellationToken).ConfigureAwait(false);
             return;
         }
         else if (!response.IsSuccessStatusCode)
         {
-            throw new IOException($"Download failed for {file.Path} ({(int)response.StatusCode}).");
+            var message = $"Download failed for {file.Path} ({(int)response.StatusCode}).";
+            if ((int)response.StatusCode >= 500 || (int)response.StatusCode is 408 or 429)
+                throw new InterruptedDownloadException(message);
+            throw new IOException(message);
         }
 
-        if (resume)
-            onBytes(existing, false);
+        onPosition(resume ? existing : 0, 0);
 
         using var network = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        await WriteVerifiedAsync(file, partial, network, resume ? existing : 0, bytes => onBytes(bytes, true), cancellationToken).ConfigureAwait(false);
+        await WriteVerifiedAsync(file, partial, network, resume ? existing : 0, onPosition, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task WriteVerifiedAsync(
@@ -242,51 +298,86 @@ public sealed class ModpackInstaller
         string partial,
         Stream input,
         long alreadyOnDisk,
-        Action<long> onChunk,
+        Action<long, long> onPosition,
         CancellationToken cancellationToken)
     {
         var mode = alreadyOnDisk > 0 ? FileMode.Append : FileMode.Create;
         var written = alreadyOnDisk;
-        try
+        // Whatever arrived before a dropped connection stays on disk, so the next try carries on from there.
         {
             using var output = new FileStream(partial, mode, FileAccess.Write, FileShare.None, 1024 * 1024, FileOptions.Asynchronous);
             var buffer = ArrayPool<byte>.Shared.Rent(1024 * 1024);
             try
             {
                 int read;
-                while ((read = await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
+                while ((read = await ReadOrStallAsync(input, buffer, file, cancellationToken).ConfigureAwait(false)) > 0)
                 {
                     written += read;
                     if (written > file.Size)
-                        throw new IOException($"Download for {file.Path} was larger than the feed declared.");
+                        break;
 
                     await output.WriteAsync(buffer, 0, read, cancellationToken).ConfigureAwait(false);
-                    onChunk(read);
+                    onPosition(written, read);
                 }
             }
             finally
             {
-                ArrayPool<byte>.Shared.Return(buffer);
+                // A stalled read may still be using the buffer, so it is dropped instead of returned.
+                if (!cancellationToken.IsCancellationRequested && written >= file.Size)
+                    ArrayPool<byte>.Shared.Return(buffer);
             }
         }
-        catch
-        {
-            if (File.Exists(partial))
-                File.Delete(partial);
-            throw;
-        }
 
-        if (written != file.Size)
+        if (written > file.Size)
         {
             File.Delete(partial);
-            throw new IOException($"Download for {file.Path} ended early.");
+            throw new IOException($"Download for {file.Path} was larger than the feed declared.");
         }
+
+        if (written < file.Size)
+            throw new InterruptedDownloadException($"Download for {file.Path} ended early.");
 
         var hash = await Hashing.Sha256FileAsync(partial, cancellationToken).ConfigureAwait(false);
         if (!hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
         {
             File.Delete(partial);
             throw new IOException($"Download for {file.Path} failed verification. It will be fetched again.");
+        }
+    }
+
+    /// <summary>
+    /// .NET Framework ignores the token while it waits on a socket. This makes Cancel work straight away
+    /// and gives up on a connection that has gone silent.
+    /// </summary>
+    private static async Task<int> ReadOrStallAsync(Stream input, byte[] buffer, ModpackFile file, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var read = ReadAsync(input, buffer, file, cancellationToken);
+        if (read.IsCompleted)
+            return await read.ConfigureAwait(false);
+
+        using var timer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (await Task.WhenAny(read, Task.Delay(StallLimit, timer.Token)).ConfigureAwait(false) != read)
+        {
+            _ = read.ContinueWith(late => _ = late.Exception, TaskScheduler.Default);
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new InterruptedDownloadException($"Download for {file.Path} stopped responding.");
+        }
+
+        timer.Cancel();
+        return await read.ConfigureAwait(false);
+    }
+
+    private static async Task<int> ReadAsync(Stream input, byte[] buffer, ModpackFile file, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await input.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or WebException or ObjectDisposedException)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new InterruptedDownloadException($"The connection dropped while downloading {file.Path}. {ex.Message}");
         }
     }
 
@@ -313,5 +404,13 @@ public sealed class ModpackInstaller
             if (!Directory.EnumerateFileSystemEntries(directory).Any())
                 Directory.Delete(directory);
         }
+    }
+}
+
+/// <summary>The connection failed, not the content. Safe to try again from where it stopped.</summary>
+public sealed class InterruptedDownloadException : IOException
+{
+    public InterruptedDownloadException(string message) : base(message)
+    {
     }
 }

@@ -3,3 +3,18 @@
 .vs/
 *.user
 *.suo
+
+# CI art kept out of this fork (safe to delete from disk)
+CILauncher/Assets/Fonts/
+CILauncher/Assets/CI_logo.*
+CILauncher/Assets/site-bg.*
+
+# Local test output
+feed-out/
+test-sandbox/
+
+# Local only
+tools/Setup-R2Feed.ps1
+tools/fiefevictionnotice-codesign.cer
+*.pfx
+*.pem

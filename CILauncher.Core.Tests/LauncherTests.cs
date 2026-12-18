@@ -10,9 +10,9 @@ public class LauncherTests
     [Fact]
     public void Rejects_paths_that_escape_the_module_folder()
     {
-        Assert.Throws<ManifestException>(() => SafePaths.NormalizeModulePath(@"Modules/CI_EVENT/../../Windows/system.ini"));
+        Assert.Throws<ManifestException>(() => SafePaths.NormalizeModulePath(@"Modules/BHMod/../../Windows/system.ini"));
         Assert.Throws<ManifestException>(() => SafePaths.NormalizeModulePath(@"C:\Windows\system.ini"));
-        Assert.Equal("Modules/CI_EVENT/SubModule.xml", SafePaths.NormalizeModulePath(@"Modules\CI_EVENT\SubModule.xml"));
+        Assert.Equal("Modules/BHMod/SubModule.xml", SafePaths.NormalizeModulePath(@"Modules\BHMod\SubModule.xml"));
     }
 
     [Fact]
@@ -26,8 +26,8 @@ public class LauncherTests
     [Fact]
     public void Launch_line_only_allows_a_multiplayer_module_list()
     {
-        var args = ModpackPublisher.BuildLaunchArguments(new[] { "CI_EVENT", "Bannerlord.Harmony", "CI_EVENT" });
-        Assert.Equal("/multiplayer _MODULES_*Native*Bannerlord.Harmony*Multiplayer*CI_EVENT*_MODULES_", args);
+        var args = ModpackPublisher.BuildLaunchArguments(new[] { "BHMod", "Bannerlord.Harmony", "BHMod" });
+        Assert.Equal("/multiplayer _MODULES_*Native*Bannerlord.Harmony*Multiplayer*BHMod*_MODULES_", args);
         ManifestValidator.ValidateLaunch(new LaunchSpec { Arguments = args });
         Assert.Throws<ManifestException>(() => ManifestValidator.ValidateLaunch(new LaunchSpec
         {
@@ -39,9 +39,9 @@ public class LauncherTests
     [Fact]
     public void Website_download_is_not_treated_as_the_steam_copy()
     {
-        Assert.False(GameLocator.IsBundledInSteam(@"C:\Users\sam\Downloads\CIModpackLauncher.exe"));
-        Assert.True(GameLocator.IsBundledInSteam(@"D:\Steam\steamapps\workshop\content\261550\3245522442\Launcher\CIModpackLauncher.exe"));
-        Assert.True(GameLocator.IsBundledInSteam(@"D:\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules\CI_EVENT\Launcher\CIModpackLauncher.exe"));
+        Assert.False(GameLocator.IsBundledInSteam(@"C:\Users\sam\Downloads\BannerloaderModManager.exe"));
+        Assert.True(GameLocator.IsBundledInSteam(@"D:\Steam\steamapps\workshop\content\261550\3245522442\Launcher\BannerloaderModManager.exe"));
+        Assert.True(GameLocator.IsBundledInSteam(@"D:\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules\BHMod\Launcher\BannerloaderModManager.exe"));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class LauncherTests
         var game = Path.Combine(steam, "steamapps", "common", "Mount & Blade II Bannerlord");
         Directory.CreateDirectory(steam);
         File.WriteAllText(Path.Combine(steam, "steam.sh"), "");
-        WriteGame(game, "CI_EVENT");
+        WriteGame(game, "BHMod");
         File.Delete(Path.Combine(game, "bin", "Win64_Shipping_Client", "Bannerlord.exe"));
         File.WriteAllText(Path.Combine(game, "bin", "Win64_Shipping_Client", "Bannerlord.Native.exe"), "");
         var proton = Path.Combine(steam, "steamapps", "common", "Proton - Experimental", "proton");
@@ -140,113 +140,34 @@ public class LauncherTests
     }
 
     [Fact]
-    public void Installed_modpack_version_comes_from_the_ci_event_submodule()
+    public void Installed_modpack_version_comes_from_the_hca_submodule()
     {
         using var tree = new TempTree();
         var game = Path.Combine(tree.Path, "game");
         WriteGame(game, "SomeOtherMod");
-        var modpack = Path.Combine(game, "Modules", "CI_EVENT");
+        var modpack = Path.Combine(game, "Modules", "BHMod");
         Directory.CreateDirectory(modpack);
         File.WriteAllText(Path.Combine(modpack, "SubModule.xml"), """
             <Module>
-              <Name value="CI Modpack"/>
-              <Id value="CI_EVENT"/>
+              <Name value="Bloodhold Event"/>
+              <Id value="BHMod"/>
               <Version value="v1.9.0.1"/>
             </Module>
             """);
 
         var found = GameLocator.FindModpack(game);
         Assert.NotNull(found);
-        Assert.Equal("CI Modpack", found.Name);
-        Assert.Equal("CI_EVENT", found.Id);
+        Assert.Equal("Bloodhold Event", found.Name);
+        Assert.Equal("BHMod", found.Id);
         Assert.Equal("v1.9.0.1", found.Version);
-    }
-
-    [Fact]
-    public void Workshop_copy_is_the_installed_modpack()
-    {
-        using var tree = new TempTree();
-        var game = Path.Combine(tree.Path, "steamapps", "common", "Mount & Blade II Bannerlord");
-        WriteGame(game, "SomeOtherMod");
-        var local = Path.Combine(game, "Modules", "CI_EVENT");
-        Directory.CreateDirectory(local);
-        File.WriteAllText(Path.Combine(local, "SubModule.xml"), """
-            <Module>
-              <Name value="CI Modpack"/>
-              <Id value="CI_EVENT"/>
-              <Version value="v1.0.0.0"/>
-            </Module>
-            """);
-        var item = Path.Combine(tree.Path, "steamapps", "workshop", "content", "261550", GameLocator.WorkshopModpackItemId);
-        Directory.CreateDirectory(item);
-        File.WriteAllText(Path.Combine(item, "SubModule.xml"), """
-            <Module>
-              <Name value="CI Modpack"/>
-              <Id value="CI_EVENT"/>
-              <Version value="v1.9.0.1"/>
-            </Module>
-            """);
-        var other = Path.Combine(tree.Path, "steamapps", "workshop", "content", "261550", "999");
-        Directory.CreateDirectory(other);
-        File.WriteAllText(Path.Combine(other, "SubModule.xml"), """
-            <Module>
-              <Name value="Other"/>
-              <Id value="OtherMod"/>
-              <Version value="v0.0.1"/>
-            </Module>
-            """);
-
-        var home = GameLocator.LocateModpack(game, tree.Path);
-        Assert.NotNull(home);
-        Assert.True(home.Workshop);
-        Assert.Equal(GameLocator.WorkshopModpackItemId, home.ItemId);
-        Assert.Equal("v1.9.0.1", home.Module.Version);
-        var target = GameLocator.ChooseInstallTarget(game, tree.Path);
-        Assert.True(target.Workshop);
-        Assert.Equal(Path.GetFullPath(item), target.Root);
-        Assert.Equal("AssetPackages/a.tpac", target.Map("Modules/CI_EVENT/AssetPackages/a.tpac"));
-
-        var choices = GameLocator.ListLaunchModules(game, tree.Path);
-        Assert.Contains(choices, module => module.Id == "CI_EVENT");
-        Assert.Contains(choices, module => module.Id == "SomeOtherMod");
-        Assert.Contains(choices, module => module.Id == "OtherMod");
-        Assert.DoesNotContain(choices, module => module.Id == "Native");
     }
 
     [Fact]
     public void Launch_always_includes_the_modpack_and_the_mods_the_player_ticked()
     {
-        var args = LaunchSelection.Build(new[] { "Bannerlord.Harmony", "CI_EVENT", "Native", "My-Mod", "../bad" });
-        Assert.Equal("/multiplayer _MODULES_*Native*Bannerlord.Harmony*Multiplayer*CI_EVENT*My-Mod*_MODULES_", args);
+        var args = LaunchSelection.Build(new[] { "Bannerlord.Harmony", "BHMod", "Native", "My-Mod", "../bad" });
+        Assert.Equal("/multiplayer _MODULES_*Native*Bannerlord.Harmony*Multiplayer*BH.Armory*BHMod*My-Mod*_MODULES_", args);
         ManifestValidator.ValidateLaunch(new LaunchSpec { Arguments = args });
-    }
-
-    [Fact]
-    public async Task Workshop_install_writes_files_at_the_item_root()
-    {
-        using var source = new TempTree();
-        using var feed = new TempTree();
-        using var item = new TempTree();
-        var module = Path.Combine(source.Path, "CI_EVENT");
-        WriteModule(module, RandomBytes(1024));
-        File.WriteAllText(Path.Combine(item.Path, "leftover.txt"), "old");
-        var manifest = await ModpackPublisher.PublishAsync(new PublishRequest
-        {
-            OutputDirectory = feed.Path,
-            GameVersion = "v1.2.8",
-            Maps = new[] { new ModuleMap { Destination = "Modules/CI_EVENT", SourceDirectory = module } }
-        });
-
-        var installer = new ModpackInstaller(new HttpClient());
-        var uri = new Uri(Path.Combine(feed.Path, "manifest.json"));
-        var result = await installer.InstallAsync(manifest, uri, InstallTarget.WorkshopItem(item.Path), 2, null, CancellationToken.None);
-
-        Assert.Equal(2, result.DownloadedFiles);
-        Assert.Equal(1, result.RemovedFiles);
-        Assert.True(File.Exists(Path.Combine(item.Path, "data.bin")));
-        Assert.True(File.Exists(Path.Combine(item.Path, "SubModule.xml")));
-        Assert.False(Directory.Exists(Path.Combine(item.Path, "Modules")));
-        Assert.False(File.Exists(Path.Combine(item.Path, "leftover.txt")));
     }
 
     [Fact]
@@ -285,13 +206,13 @@ public class LauncherTests
         using var source = new TempTree();
         using var feed = new TempTree();
         using var game = new TempTree();
-        var module = Path.Combine(source.Path, "CI_EVENT");
+        var module = Path.Combine(source.Path, "BHMod");
         WriteModule(module, RandomBytes(32 * 1024));
         WriteNative(Path.Combine(source.Path, "game"), "v1.2.12");
-        Directory.Move(module, Path.Combine(source.Path, "game", "Modules", "CI_EVENT"));
-        var moduleDir = Path.Combine(source.Path, "game", "Modules", "CI_EVENT");
+        Directory.Move(module, Path.Combine(source.Path, "game", "Modules", "BHMod"));
+        var moduleDir = Path.Combine(source.Path, "game", "Modules", "BHMod");
         Directory.CreateDirectory(Path.Combine(moduleDir, "Launcher"));
-        File.WriteAllText(Path.Combine(moduleDir, "Launcher", "CIModpackLauncher.exe"), "launcher");
+        File.WriteAllText(Path.Combine(moduleDir, "Launcher", "BannerloaderModManager.exe"), "launcher");
 
         var manifest = await ModpackPublisher.PublishAsync(new PublishRequest
         {
@@ -300,8 +221,8 @@ public class LauncherTests
             {
                 new ModuleMap
                 {
-                    Destination = "Modules/CI_EVENT",
-                    SourceDirectory = Path.Combine(source.Path, "game", "Modules", "CI_EVENT")
+                    Destination = "Modules/BHMod",
+                    SourceDirectory = Path.Combine(source.Path, "game", "Modules", "BHMod")
                 }
             }
         });
@@ -309,28 +230,28 @@ public class LauncherTests
         Assert.Equal("v1.0.0.0", manifest.Version);
         Assert.DoesNotContain(manifest.Files, file => file.Path.Contains("Launcher", StringComparison.OrdinalIgnoreCase));
         Assert.Null(manifest.GameVersion);
-        Assert.Equal("/multiplayer _MODULES_*Native*Multiplayer*CI_EVENT*_MODULES_", manifest.Launch.Arguments);
+        Assert.Equal("/multiplayer _MODULES_*Native*Multiplayer*BH.Armory*BHMod*_MODULES_", manifest.Launch.Arguments);
         var uri = new Uri(Path.Combine(feed.Path, "manifest.json"));
         var http = new HttpClient();
         var installer = new ModpackInstaller(http);
 
         var first = await installer.InstallAsync(manifest, uri, InstallTarget.Game(game.Path), 4, null, CancellationToken.None);
         Assert.Equal(2, first.DownloadedFiles);
-        Assert.True(File.Exists(Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin")));
+        Assert.True(File.Exists(Path.Combine(game.Path, "Modules", "BHMod", "data.bin")));
 
         var second = await installer.InstallAsync(manifest, uri, InstallTarget.Game(game.Path), 4, null, CancellationToken.None);
         Assert.Equal(0, second.DownloadedFiles);
         Assert.Equal(2, second.ReusedFiles);
 
-        var dataPath = Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin");
+        var dataPath = Path.Combine(game.Path, "Modules", "BHMod", "data.bin");
         File.WriteAllBytes(dataPath, new byte[new FileInfo(dataPath).Length]);
         var repaired = await installer.InstallAsync(manifest, uri, InstallTarget.Game(game.Path), 4, null, CancellationToken.None);
         Assert.Equal(1, repaired.DownloadedFiles);
 
-        File.WriteAllText(Path.Combine(game.Path, "Modules", "CI_EVENT", "leftover.txt"), "old");
-        var bundled = Path.Combine(game.Path, "Modules", "CI_EVENT", "Launcher");
+        File.WriteAllText(Path.Combine(game.Path, "Modules", "BHMod", "leftover.txt"), "old");
+        var bundled = Path.Combine(game.Path, "Modules", "BHMod", "Launcher");
         Directory.CreateDirectory(bundled);
-        File.WriteAllText(Path.Combine(bundled, "CIModpackLauncher.exe"), "launcher");
+        File.WriteAllText(Path.Combine(bundled, "BannerloaderModManager.exe"), "launcher");
         await ModpackPublisher.PublishAsync(new PublishRequest
         {
             GameVersion = "v1.2.12",
@@ -339,8 +260,8 @@ public class LauncherTests
             {
                 new ModuleMap
                 {
-                    Destination = "Modules/CI_EVENT",
-                    SourceDirectory = Path.Combine(source.Path, "game", "Modules", "CI_EVENT")
+                    Destination = "Modules/BHMod",
+                    SourceDirectory = Path.Combine(source.Path, "game", "Modules", "BHMod")
                 }
             }
         });
@@ -348,8 +269,8 @@ public class LauncherTests
         var third = await installer.InstallAsync(updated, uri, InstallTarget.Game(game.Path), 4, null, CancellationToken.None);
         Assert.Equal(0, third.DownloadedFiles);
         Assert.Equal(1, third.RemovedFiles);
-        Assert.False(File.Exists(Path.Combine(game.Path, "Modules", "CI_EVENT", "leftover.txt")));
-        Assert.True(File.Exists(Path.Combine(game.Path, "Modules", "CI_EVENT", "Launcher", "CIModpackLauncher.exe")));
+        Assert.False(File.Exists(Path.Combine(game.Path, "Modules", "BHMod", "leftover.txt")));
+        Assert.True(File.Exists(Path.Combine(game.Path, "Modules", "BHMod", "Launcher", "BannerloaderModManager.exe")));
     }
 
     [Fact]
@@ -358,7 +279,7 @@ public class LauncherTests
         using var source = new TempTree();
         using var feed = new TempTree();
         using var game = new TempTree();
-        var module = Path.Combine(source.Path, "CI_EVENT");
+        var module = Path.Combine(source.Path, "BHMod");
         var payload = RandomBytes(256 * 1024);
         WriteModule(module, payload);
         var manifest = await ModpackPublisher.PublishAsync(new PublishRequest
@@ -366,11 +287,11 @@ public class LauncherTests
             Version = "v1.0.0.0",
             GameVersion = "v1.2.12",
             OutputDirectory = feed.Path,
-            Maps = new[] { new ModuleMap { Destination = "Modules/CI_EVENT", SourceDirectory = module } }
+            Maps = new[] { new ModuleMap { Destination = "Modules/BHMod", SourceDirectory = module } }
         });
 
         var data = manifest.Files.Single(file => file.Path.EndsWith("data.bin", StringComparison.OrdinalIgnoreCase));
-        var partial = Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin.ci-partial");
+        var partial = Path.Combine(game.Path, "Modules", "BHMod", "data.bin.bml-partial");
         Directory.CreateDirectory(Path.GetDirectoryName(partial)!);
         var blob = await File.ReadAllBytesAsync(Path.Combine(feed.Path, "blobs", data.Sha256));
         await File.WriteAllBytesAsync(partial, blob[..(100 * 1024)]);
@@ -383,13 +304,13 @@ public class LauncherTests
         Assert.True(handler.SawRange);
         Assert.True(result.DownloadedBytes > 0);
         Assert.True(result.DownloadedBytes < payload.Length);
-        Assert.Equal(payload, await File.ReadAllBytesAsync(Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin")));
+        Assert.Equal(payload, await File.ReadAllBytesAsync(Path.Combine(game.Path, "Modules", "BHMod", "data.bin")));
 
         blob[0] ^= 0xFF;
         await File.WriteAllBytesAsync(Path.Combine(feed.Path, "blobs", data.Sha256), blob);
-        File.Delete(Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin"));
+        File.Delete(Path.Combine(game.Path, "Modules", "BHMod", "data.bin"));
         await Assert.ThrowsAsync<IOException>(() => installer.InstallAsync(manifest, uri, InstallTarget.Game(game.Path), 2, null, CancellationToken.None));
-        Assert.False(File.Exists(Path.Combine(game.Path, "Modules", "CI_EVENT", "data.bin")));
+        Assert.False(File.Exists(Path.Combine(game.Path, "Modules", "BHMod", "data.bin")));
     }
 
     private static GateInput Ready => new()
@@ -437,8 +358,8 @@ public class LauncherTests
         Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory, "SubModule.xml"), """
             <Module>
-              <Name value="CI Modpack"/>
-              <Id value="CI_EVENT"/>
+              <Name value="Bloodhold Event"/>
+              <Id value="BHMod"/>
               <Version value="v1.0.0.0"/>
             </Module>
             """);
@@ -472,14 +393,14 @@ public class LauncherTests
         var remote = ServerCatalog.ParseFeed("""
             {
               "servers": [
-                { "name": "Coronas", "address": "203.0.113.10:7210", "port": 7210, "password": "secret", "gameType": "Frontline", "players": 40, "maxPlayers": 200 },
+                { "name": "Test Server", "address": "203.0.113.10:7210", "port": 7210, "password": "secret", "gameType": "Frontline", "players": 40, "maxPlayers": 200 },
                 { "name": "Broken", "address": "not a host", "port": 1 }
               ]
             }
             """);
 
         var server = Assert.Single(remote);
-        Assert.Equal("Coronas", server.Name);
+        Assert.Equal("Test Server", server.Name);
         Assert.Equal("203.0.113.10", server.Address);
         Assert.Equal(7210, server.Port);
         Assert.Null(server.Password);
@@ -514,7 +435,7 @@ public class LauncherTests
     {
         using var directory = new TempTree();
         var destination = Path.Combine(directory.Path, "SubModule.xml");
-        var partial = destination + ".ci-partial";
+        var partial = destination + ".bml-partial";
         File.WriteAllText(destination, "old");
         File.SetAttributes(destination, FileAttributes.ReadOnly);
         File.WriteAllText(partial, "new");
@@ -543,7 +464,7 @@ public class LauncherTests
 
     private sealed class TempTree : IDisposable
     {
-        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ci-launcher-" + Guid.NewGuid().ToString("N"));
+        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bml-test-" + Guid.NewGuid().ToString("N"));
 
         public TempTree() => Directory.CreateDirectory(Path);
 

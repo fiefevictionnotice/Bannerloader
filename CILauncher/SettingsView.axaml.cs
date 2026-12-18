@@ -43,6 +43,7 @@ public partial class SettingsView : System.Windows.Controls.UserControl
             threads = 16;
         Threads.Value = threads;
         OnlineCheck.IsChecked = settings.RequireOnlineCheck;
+        ReviewCheck.IsChecked = settings.ReviewUpdates;
         ThreadsLabel.Text = LabelFor(Threads.Value);
         SetError("");
     }
@@ -109,6 +110,7 @@ public partial class SettingsView : System.Windows.Controls.UserControl
 
         _settings.DownloadConcurrency = (int)Math.Round(Threads.Value);
         _settings.RequireOnlineCheck = OnlineCheck.IsChecked == true;
+        _settings.ReviewUpdates = ReviewCheck.IsChecked == true;
         Saved?.Invoke(this, EventArgs.Empty);
     }
 

@@ -8,4 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CILauncher.Core\CILauncher.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" Version="4.1.100" />
+  </ItemGroup>
 </Project>

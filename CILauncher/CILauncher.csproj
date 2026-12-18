@@ -8,10 +8,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>AppIcon.ico</ApplicationIcon>
     <RootNamespace>CILauncher</RootNamespace>
-    <AssemblyName>CIModpackLauncher</AssemblyName>
-    <Product>CI Modpack Launcher</Product>
-    <Version>1.0.0</Version>
-    <ApplicationTitle>Coronas Ibéricas</ApplicationTitle>
+    <AssemblyName>BannerloaderModManager</AssemblyName>
+    <Product>Bannerloader Mod Manager</Product>
+    <Version>1.1.0</Version>
+    <ApplicationTitle>Bannerloader Mod Manager</ApplicationTitle>
     <StartupObject>CILauncher.Program</StartupObject>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
@@ -23,8 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\CI_logo.png" />
-    <Resource Include="Assets\CI_logo.ico" />
-    <Resource Include="Assets\site-bg.png" />
+    <Resource Include="Assets\Logo.png" />
+    <Resource Include="Assets\Logo.ico" />
+    <Resource Include="Assets\Background.png" />
   </ItemGroup>
 </Project>

@@ -122,6 +122,8 @@ public sealed class UiText : INotifyPropertyChanged
     public string Downloads => Get("downloads");
     public string RequireCheck => Get("requireCheck");
     public string RequireHelp => Get("requireHelp");
+    public string ReviewCheck => Get("reviewCheck");
+    public string ReviewHelp => Get("reviewHelp");
     public string Admin => Get("admin");
     public string AdminPasswordPh => Get("adminPasswordPh");
     public string LogIn => Get("logIn");
@@ -135,9 +137,6 @@ public sealed class UiText : INotifyPropertyChanged
     public string Save => Get("save");
     public string SetupTitle => Get("setupTitle");
     public string SetupLead => Get("setupLead");
-    public string SetupWorkshopk => Get("setupWorkshopk");
-    public string SetupWorkshop => Get("setupWorkshop");
-    public string SetupWorkshopLink => Get("setupWorkshopLink");
     public string SetupStep1k => Get("setupStep1k");
     public string SetupStep1 => Get(OperatingSystem.IsMacOS() ? "setupStep1Mac" : "setupStep1");
     public string SetupStep2k => Get(OperatingSystem.IsMacOS() ? "setupStep2kMac" : OperatingSystem.IsLinux() ? "setupStep2kLinux" : "setupStep2k");
@@ -151,7 +150,7 @@ public sealed class UiText : INotifyPropertyChanged
 
     private static readonly Dictionary<string, string[]> Map = new()
     {
-        ["launcherSubtitle"] = ["MODPACK LAUNCHER", "LANZADOR DEL MODPACK", "LANCEUR DU MODPACK", "MODPACK-STARTER", "ЛАУНЧЕР МОДПАКА"],
+        ["launcherSubtitle"] = ["BLOODHOLD EVENT", "BLOODHOLD EVENT", "BLOODHOLD EVENT", "BLOODHOLD EVENT", "BLOODHOLD EVENT"],
         ["modpack"] = ["MODPACK", "MODPACK", "MODPACK", "MODPACK", "МОДПАК"],
         ["servers"] = ["SERVERS", "SERVIDORES", "SERVEURS", "SERVER", "СЕРВЕРЫ"],
         ["settings"] = ["SETTINGS", "AJUSTES", "RÉGLAGES", "EINSTELLUNGEN", "НАСТРОЙКИ"],
@@ -175,18 +174,14 @@ public sealed class UiText : INotifyPropertyChanged
         ["working"] = ["Working", "Trabajando", "Patientez", "Moment", "Секунду"],
         ["workingDetail"] = ["Hang on a moment.", "Un momento.", "Un instant.", "Einen Moment.", "Секунду."],
         ["selectSteam"] = ["Select your Steam folder", "Elige tu carpeta de Steam", "Choisis ton dossier Steam", "Wähle deinen Steam-Ordner", "Укажи папку Steam"],
-        ["selectSteamDetail"] = [
-            "We'll find Bannerlord and unpack CI Modpack into its Modules folder, or into the Steam Workshop folder if you already have it there.",
-            "Buscaremos Bannerlord y descomprimiremos CI Modpack en su carpeta Modules, o en la de Steam Workshop si ya lo tienes ahí.",
-            "Nous trouverons Bannerlord et décompresserons CI Modpack dans son dossier Modules, ou dans le Workshop Steam s'il y est déjà.",
-            "Wir finden Bannerlord und entpacken CI Modpack in den Modules-Ordner, oder in den Steam-Workshop-Ordner, falls es dort schon liegt.",
-            "Мы найдём Bannerlord и распакуем CI Modpack в папку Modules или в папку Steam Workshop, если модпак уже там."],
+        ["selectSteamDetail"] = ["We'll find Bannerlord and install both Bloodhold mods into its Modules folder.", "Buscaremos Bannerlord e instalaremos los dos mods de Bloodhold en su carpeta Modules.", "Nous trouverons Bannerlord et installerons les deux mods Bloodhold dans son dossier Modules.", "Wir finden Bannerlord und installieren beide Bloodhold-Mods in den Modules-Ordner.", "Мы найдём Bannerlord и установим оба мода Bloodhold в папку Modules."],
         ["feedMissing"] = ["Enter a mod feed", "Introduce una fuente", "Saisissez un flux", "Feed eingeben", "Введите адрес модпака"],
         ["feedMissingDetail"] = ["Paste the HTTPS address of manifest.json in Settings. Nothing is downloaded until you do.", "Pega la dirección HTTPS de manifest.json en Ajustes. No se descarga nada hasta que lo hagas.", "Collez l'adresse HTTPS de manifest.json dans les réglages. Rien n'est téléchargé tant que ce n'est pas fait.", "Fügen Sie die HTTPS-Adresse von manifest.json in den Einstellungen ein. Es wird nichts geladen, solange das fehlt.", "Вставьте HTTPS-адрес manifest.json в настройках. Пока его нет, ничего не скачивается."],
         ["enterFeed"] = ["Enter mod feed", "Introducir fuente", "Saisir le flux", "Feed eingeben", "Ввести адрес"],
         ["checking"] = ["Checking the live modpack", "Comprobando el modpack en vivo", "Vérification du modpack en ligne", "Live-Modpack wird geprüft", "Проверяем живой модпак"],
         ["checkingDetail"] = ["Comparing this PC with the current version.", "Comparando este PC con la versión actual.", "Comparaison de ce PC avec la version actuelle.", "Dieser PC wird mit der aktuellen Version verglichen.", "Сравниваем этот ПК с текущей версией."],
         ["offline"] = ["Can't reach the modpack feed", "No se alcanza la fuente del modpack", "Impossible de joindre le flux", "Der Modpack-Feed ist nicht erreichbar", "Не удаётся связаться с модпаком"],
+        ["feedRejected"] = ["Mod feed failed its safety check", "La fuente del mod no pasó la comprobación de seguridad", "Le flux du mod a échoué au contrôle de sécurité", "Der Mod-Feed hat die Sicherheitsprüfung nicht bestanden", "Источник мода не прошёл проверку безопасности"],
         ["offlineFallback"] = ["Check the connection and try again.", "Revisa la conexión e inténtalo de nuevo.", "Vérifie la connexion et réessaie.", "Prüfe die Verbindung und versuche es erneut.", "Проверь соединение и попробуй снова."],
         ["filesChangedOffline"] = ["Modpack files changed", "Los archivos del modpack cambiaron", "Les fichiers du modpack ont changé", "Modpack-Dateien haben sich geändert", "Файлы модпака изменились"],
         ["filesChangedOfflineDetail"] = [
@@ -203,12 +198,7 @@ public sealed class UiText : INotifyPropertyChanged
             "Der Feed hat nicht geantwortet. Dieser PC ist noch auf {0}.",
             "Сервер не ответил. На этом ПК всё ещё {0}."],
         ["notInstalled"] = ["Modpack not installed", "Modpack no instalado", "Modpack non installé", "Modpack nicht installiert", "Модпак не установлен"],
-        ["notInstalledDetail"] = [
-            "Download {0} into the Modules folder, or into the Steam Workshop folder if CI Modpack is already there.",
-            "Descarga {0} en la carpeta Modules, o en la de Steam Workshop si CI Modpack ya está ahí.",
-            "Télécharge {0} dans le dossier Modules, ou dans le Workshop Steam si CI Modpack y est déjà.",
-            "Lade {0} in den Modules-Ordner, oder in den Steam-Workshop-Ordner, falls CI Modpack dort schon liegt.",
-            "Скачай {0} в папку Modules или в папку Steam Workshop, если CI Modpack уже там."],
+        ["notInstalledDetail"] = ["Download {0} into the Modules folder. Files you already have from the old mod are reused.", "Descarga {0} en la carpeta Modules. Se reutilizan los archivos que ya tengas del mod antiguo.", "Télécharge {0} dans le dossier Modules. Les fichiers déjà présents de l'ancien mod sont réutilisés.", "Lade {0} in den Modules-Ordner. Dateien, die du schon vom alten Mod hast, werden wiederverwendet.", "Скачай {0} в папку Modules. Файлы, которые уже есть от старого мода, будут использованы повторно."],
         ["updateRequired"] = ["Update required", "Actualización necesaria", "Mise à jour requise", "Update erforderlich", "Нужно обновление"],
         ["updateRequiredDetail"] = [
             "You have {0}. Live is {1}. Update before you join.",
@@ -216,6 +206,7 @@ public sealed class UiText : INotifyPropertyChanged
             "Tu as {0}. En ligne : {1}. Mets à jour avant de rejoindre.",
             "Du hast {0}. Live ist {1}. Aktualisiere, bevor du beitrittst.",
             "У тебя {0}. Сейчас в сети {1}. Обновись перед входом."],
+        ["newBuildDetail"] = ["There is a newer build of {0}. Update before you join.", "Hay una compilación más nueva de {0}. Actualiza antes de unirte.", "Il existe une version plus récente de {0}. Mets à jour avant de rejoindre.", "Es gibt einen neueren Build von {0}. Aktualisiere, bevor du beitrittst.", "Есть более новая сборка {0}. Обновись перед входом."],
         ["filesChanged"] = ["Files don't match", "Los archivos no coinciden", "Les fichiers ne correspondent pas", "Dateien stimmen nicht überein", "Файлы не совпадают"],
         ["filesChangedDetail"] = [
             "Something in the modpack folder changed. Repair it before you join.",
@@ -223,6 +214,14 @@ public sealed class UiText : INotifyPropertyChanged
             "Quelque chose a changé dans le dossier du modpack. Répare-le avant de rejoindre.",
             "Im Modpack-Ordner hat sich etwas geändert. Repariere es, bevor du beitrittst.",
             "В папке модпака что-то изменилось. Почини перед входом."],
+        ["unverified"] = ["Mods found, not checked yet", "Mods encontrados, sin comprobar", "Mods trouvés, pas encore vérifiés", "Mods gefunden, noch nicht geprüft", "Моды найдены, но не проверены"],
+        ["unverifiedDetail"] = [
+            "This launcher didn't install these files, so it has to check them once. Files that are already correct are kept, not downloaded again.",
+            "Este launcher no instaló estos archivos, así que debe comprobarlos una vez. Los archivos correctos se conservan y no se descargan de nuevo.",
+            "Ce launcher n'a pas installé ces fichiers, il doit donc les vérifier une fois. Les fichiers déjà corrects sont conservés, pas retéléchargés.",
+            "Dieser Launcher hat diese Dateien nicht installiert und muss sie einmal prüfen. Bereits korrekte Dateien bleiben erhalten und werden nicht erneut geladen.",
+            "Этот лаунчер не устанавливал эти файлы, поэтому должен один раз их проверить. Правильные файлы останутся и не будут скачиваться заново."],
+        ["checkFiles"] = ["CHECK FILES", "COMPROBAR", "VÉRIFIER", "PRÜFEN", "ПРОВЕРИТЬ"],
         ["starting"] = ["Bannerlord is starting", "Bannerlord se está abriendo", "Bannerlord démarre", "Bannerlord startet", "Bannerlord запускается"],
         ["startingDetail"] = [
             "Join from the multiplayer list. Close the game before updating the modpack.",
@@ -244,6 +243,8 @@ public sealed class UiText : INotifyPropertyChanged
         ["update"] = ["UPDATE", "ACTUALIZAR", "METTRE À JOUR", "AKTUALISIEREN", "ОБНОВИТЬ"],
         ["repair"] = ["REPAIR", "REPARAR", "RÉPARER", "REPARIEREN", "ПОЧИНИТЬ"],
         ["selectSteamBtn"] = ["SELECT STEAM", "ELEGIR STEAM", "CHOISIR STEAM", "STEAM WÄHLEN", "ВЫБРАТЬ STEAM"],
+        ["armoryMissing"] = ["Bloodhold Armory is missing", "Falta Bloodhold Armory", "Bloodhold Armory est manquant", "Bloodhold Armory fehlt", "Не найден Bloodhold Armory"],
+        ["armoryMissingDetail"] = ["Press Repair to put it back.", "Pulsa Reparar para volver a instalarlo.", "Appuie sur Réparer pour le remettre.", "Drück Reparieren, um es wiederherzustellen.", "Нажми «Починить», чтобы вернуть его."],
         ["retry"] = ["RETRY", "REINTENTAR", "RÉESSAYER", "ERNEUT", "ПОВТОРИТЬ"],
         ["pleaseWait"] = ["PLEASE WAIT", "ESPERA", "PATIENTE", "BITTE WARTEN", "ПОДОЖДИ"],
         ["cancel"] = ["CANCEL", "CANCELAR", "ANNULER", "ABBRECHEN", "ОТМЕНА"],
@@ -251,7 +252,6 @@ public sealed class UiText : INotifyPropertyChanged
         ["downloading"] = ["Downloading", "Descargando", "Téléchargement", "Wird geladen", "Скачивание"],
         ["checkingFiles"] = ["Checking your files", "Comprobando tus archivos", "Vérification de tes fichiers", "Dateien werden geprüft", "Проверяем файлы"],
         ["cleaning"] = ["Cleaning up", "Limpiando", "Nettoyage", "Aufräumen", "Очистка"],
-        ["unpackingWorkshop"] = ["Unpacking into the Workshop folder", "Descomprimiendo en la carpeta de Workshop", "Décompression dans le dossier Workshop", "Entpacken in den Workshop-Ordner", "Распаковка в папку Workshop"],
         ["unpackingModules"] = ["Unpacking into Modules", "Descomprimiendo en Modules", "Décompression dans Modules", "Entpacken nach Modules", "Распаковка в Modules"],
         ["copying"] = ["Copying into the game folder", "Copiando a la carpeta del juego", "Copie dans le dossier du jeu", "Kopieren in den Spielordner", "Копирование в папку игры"],
         ["removingOld"] = ["Removing old files", "Quitando archivos viejos", "Suppression des anciens fichiers", "Alte Dateien werden entfernt", "Удаляем старые файлы"],
@@ -263,26 +263,25 @@ public sealed class UiText : INotifyPropertyChanged
             "Steam hat das Spiel noch offen. Es wird geschlossen, danach wird das Modpack aktualisiert.",
             "Steam ещё держит игру открытой. Закрываем её и обновляем модпак."],
         ["startingGame"] = ["Starting Bannerlord", "Iniciando Bannerlord", "Lancement de Bannerlord", "Bannerlord wird gestartet", "Запуск Bannerlord"],
-        ["startingPlayDetail"] = ["Opening multiplayer with the CI modpack.", "Abriendo el multijugador con el modpack de CI.", "Ouverture du multijoueur avec le modpack CI.", "Mehrspieler wird mit dem CI-Modpack geöffnet.", "Открываем мультиплеер с модпаком CI."],
+        ["startingPlayDetail"] = ["Opening multiplayer with the Bloodhold mods.", "Abriendo el multijugador con los mods de Bloodhold.", "Ouverture du multijoueur avec les mods Bloodhold.", "Mehrspieler wird mit den Bloodhold-Mods geöffnet.", "Открываем мультиплеер с модами Bloodhold."],
         ["startingJoinDetail"] = ["Opening multiplayer and joining {0}.", "Abriendo el multijugador y uniéndote a {0}.", "Ouverture du multijoueur et connexion à {0}.", "Mehrspieler wird geöffnet und {0} beigetreten.", "Открываем мультиплеер и заходим на {0}."],
         ["playLocked"] = ["Play stays locked until this install matches the feed.", "Jugar sigue bloqueado hasta que esta instalación coincida con la fuente.", "Jouer reste bloqué tant que cette installation ne correspond pas au flux.", "Spielen bleibt gesperrt, bis diese Installation zum Feed passt.", "Играть нельзя, пока установка не совпадёт с сервером."],
         ["joinLocked"] = ["Join stays locked until this install matches the feed.", "Unirse sigue bloqueado hasta que esta instalación coincida con la fuente.", "Rejoindre reste bloqué tant que cette installation ne correspond pas au flux.", "Beitreten bleibt gesperrt, bis diese Installation zum Feed passt.", "Войти нельзя, пока установка не совпадёт с сервером."],
         ["startedPlayDetail"] = ["Join from the multiplayer list. This modpack matches {0}.", "Únete desde la lista multijugador. Este modpack coincide con {0}.", "Rejoins depuis la liste multijoueur. Ce modpack correspond à {0}.", "Tritt über die Mehrspielerliste bei. Dieses Modpack entspricht {0}.", "Заходи из списка мультиплеера. Этот модпак совпадает с {0}."],
         ["startedJoinDetail"] = ["Bannerlord is joining {0}. This modpack matches {1}.", "Bannerlord se está uniendo a {0}. Este modpack coincide con {1}.", "Bannerlord rejoint {0}. Ce modpack correspond à {1}.", "Bannerlord tritt {0} bei. Dieses Modpack entspricht {1}.", "Bannerlord заходит на {0}. Этот модпак совпадает с {1}."],
         ["gameClosed"] = ["Bannerlord closed straight away. Open Steam, then press Play again.", "Bannerlord se cerró al momento. Abre Steam y pulsa Jugar otra vez.", "Bannerlord s'est fermé tout de suite. Ouvre Steam, puis appuie de nouveau sur Jouer.", "Bannerlord wurde sofort geschlossen. Öffne Steam und drücke erneut Spielen.", "Bannerlord сразу закрылся. Открой Steam и нажми Играть ещё раз."],
-        ["workshopStill"] = ["The Workshop folder still shows {0}. Exit Steam completely, then update again.", "La carpeta de Workshop todavía muestra {0}. Cierra Steam por completo y actualiza otra vez.", "Le dossier Workshop affiche encore {0}. Quitte Steam complètement, puis mets à jour de nouveau.", "Der Workshop-Ordner zeigt noch {0}. Beende Steam vollständig und aktualisiere erneut.", "В папке Workshop всё ещё {0}. Полностью закрой Steam и обнови снова."],
+        ["modulesStill"] = ["The Modules folder still shows {0}. Close Bannerlord, then update again.", "La carpeta Modules todavía muestra {0}. Cierra Bannerlord y actualiza otra vez.", "Le dossier Modules affiche encore {0}. Ferme Bannerlord, puis mets à jour de nouveau.", "Der Modules-Ordner zeigt noch {0}. Schließe Bannerlord und aktualisiere erneut.", "В папке Modules всё ещё {0}. Закрой Bannerlord и обнови снова."],
         ["noModpack"] = ["no modpack", "ningún modpack", "aucun modpack", "kein Modpack", "нет модпака"],
         ["cancelled"] = ["Cancelled.", "Cancelado.", "Annulé.", "Abgebrochen.", "Отменено."],
         ["feedTimeout"] = ["The feed took too long to answer.", "La fuente tardó demasiado en responder.", "Le flux a mis trop de temps à répondre.", "Der Feed hat zu lange nicht geantwortet.", "Сервер слишком долго не отвечал."],
         ["downloadFailed"] = ["Couldn't download the modpack. {0}", "No se pudo descargar el modpack. {0}", "Impossible de télécharger le modpack. {0}", "Das Modpack konnte nicht geladen werden. {0}", "Не удалось скачать модпак. {0}"],
-        ["folderLocked"] = ["Bannerlord still has the Workshop folder open. Close the game in Steam, then update again.", "Bannerlord todavía tiene abierta la carpeta de Workshop. Cierra el juego en Steam y actualiza otra vez.", "Bannerlord a encore le dossier Workshop ouvert. Ferme le jeu dans Steam, puis mets à jour de nouveau.", "Bannerlord hat den Workshop-Ordner noch offen. Schließe das Spiel in Steam und aktualisiere erneut.", "Bannerlord всё ещё держит папку Workshop. Закрой игру в Steam и обнови снова."],
+        ["folderLocked"] = ["Bannerlord still has the mod folder open. Close the game, then update again.", "Bannerlord todavía tiene abierta la carpeta del mod. Cierra el juego y actualiza otra vez.", "Bannerlord a encore le dossier du mod ouvert. Ferme le jeu, puis mets à jour de nouveau.", "Bannerlord hat den Mod-Ordner noch offen. Schließe das Spiel und aktualisiere erneut.", "Bannerlord всё ещё держит папку мода. Закрой игру и обнови снова."],
         ["timeLeft"] = [" · {0} left", " · quedan {0}", " · reste {0}", " · noch {0}", " · осталось {0}"],
         ["notSelected"] = ["Not selected", "No seleccionado", "Non sélectionné", "Nicht ausgewählt", "Не выбрано"],
         ["notInstalledShort"] = ["Not installed", "No instalado", "Non installé", "Nicht installiert", "Не установлен"],
         ["selectSteamFirst"] = ["Select Steam first", "Elige Steam primero", "Choisis d'abord Steam", "Zuerst Steam wählen", "Сначала выбери Steam"],
-        ["foundTick"] = ["Bannerlord found. Tick any other mods to launch with CI Modpack.", "Bannerlord encontrado. Marca otros mods para iniciarlos con CI Modpack.", "Bannerlord trouvé. Coche d'autres mods pour les lancer avec CI Modpack.", "Bannerlord gefunden. Hake weitere Mods an, um sie mit CI Modpack zu starten.", "Bannerlord найден. Отметь другие моды, чтобы запустить их вместе с CI Modpack."],
-        ["foundWorkshopPending"] = ["Bannerlord found. CI Modpack will unpack into the Steam Workshop folder.", "Bannerlord encontrado. CI Modpack se descomprimirá en la carpeta de Steam Workshop.", "Bannerlord trouvé. CI Modpack sera décompressé dans le dossier Workshop Steam.", "Bannerlord gefunden. CI Modpack wird in den Steam-Workshop-Ordner entpackt.", "Bannerlord найден. CI Modpack распакуется в папку Steam Workshop."],
-        ["foundNotInstalled"] = ["Bannerlord found. CI Modpack is not installed yet.", "Bannerlord encontrado. CI Modpack todavía no está instalado.", "Bannerlord trouvé. CI Modpack n'est pas encore installé.", "Bannerlord gefunden. CI Modpack ist noch nicht installiert.", "Bannerlord найден. CI Modpack ещё не установлен."],
+        ["foundTick"] = ["Bannerlord found. Tick any other mods to launch with Bloodhold Event.", "Bannerlord encontrado. Marca otros mods para iniciarlos con Bloodhold Event.", "Bannerlord trouvé. Coche d'autres mods pour les lancer avec Bloodhold Event.", "Bannerlord gefunden. Hake weitere Mods an, um sie mit Bloodhold Event zu starten.", "Bannerlord найден. Отметь другие моды, чтобы запустить их вместе с Bloodhold Event."],
+        ["foundNotInstalled"] = ["Bannerlord found. Bloodhold Event is not installed yet.", "Bannerlord encontrado. Bloodhold Event todavía no está instalado.", "Bannerlord trouvé. Bloodhold Event n'est pas encore installé.", "Bannerlord gefunden. Bloodhold Event ist noch nicht installiert.", "Bannerlord найден. Bloodhold Event ещё не установлен."],
         ["keepTop"] = ["Keep at the top", "Fijar arriba", "Garder en haut", "Oben halten", "Держать сверху"],
         ["removeTop"] = ["Remove from the top", "Quitar de arriba", "Retirer du haut", "Von oben entfernen", "Убрать сверху"],
         ["serversTitle"] = ["Servers", "Servidores", "Serveurs", "Server", "Серверы"],
@@ -302,10 +301,10 @@ public sealed class UiText : INotifyPropertyChanged
         ["joinOffline"] = ["{0} is offline. It has to be running before Bannerlord can join it.", "{0} está desconectado. Tiene que estar en marcha para que Bannerlord pueda unirse.", "{0} est hors ligne. Il doit tourner avant que Bannerlord puisse le rejoindre.", "{0} ist offline. Er muss laufen, bevor Bannerlord beitreten kann.", "{0} не в сети. Он должен работать, чтобы Bannerlord мог зайти."],
         ["joinGoes"] = ["Bannerlord opens in multiplayer and joins {0} through the lobby.", "Bannerlord abre el multijugador y se une a {0} por el lobby.", "Bannerlord ouvre le multijoueur et rejoint {0} via le lobby.", "Bannerlord öffnet den Mehrspieler und tritt {0} über die Lobby bei.", "Bannerlord открывает мультиплеер и заходит на {0} через лобби."],
         ["serversPending"] = ["The server list loads when you open Servers.", "La lista de servidores se carga al abrir Servidores.", "La liste des serveurs se charge quand tu ouvres Serveurs.", "Die Serverliste lädt, wenn du Server öffnest.", "Список серверов загрузится, когда откроешь Серверы."],
-        ["serversFail"] = ["Couldn't read the CI server list.", "No se pudo leer la lista de servidores de CI.", "Impossible de lire la liste des serveurs CI.", "Die CI-Serverliste konnte nicht gelesen werden.", "Не удалось прочитать список серверов CI."],
-        ["serversFailDetail"] = ["Couldn't read the CI server list. {0}", "No se pudo leer la lista de servidores de CI. {0}", "Impossible de lire la liste des serveurs CI. {0}", "Die CI-Serverliste konnte nicht gelesen werden. {0}", "Не удалось прочитать список серверов CI. {0}"],
-        ["serversEmpty"] = ["The CI site has no servers yet. Add an address below.", "La web de CI todavía no tiene servidores. Añade una dirección abajo.", "Le site CI n'a pas encore de serveurs. Ajoute une adresse ci-dessous.", "Die CI-Seite hat noch keine Server. Füge unten eine Adresse hinzu.", "На сайте CI пока нет серверов. Добавь адрес ниже."],
-        ["serversOnline"] = ["{0} online of {1} CI servers.", "{0} en línea de {1} servidores de CI.", "{0} en ligne sur {1} serveurs CI.", "{0} online von {1} CI-Servern.", "{0} в сети из {1} серверов CI."],
+        ["serversFail"] = ["Couldn't read the Bloodhold server list.", "No se pudo leer la lista de servidores de Bloodhold.", "Impossible de lire la liste des serveurs Bloodhold.", "Die Bloodhold-Serverliste konnte nicht gelesen werden.", "Не удалось прочитать список серверов Bloodhold."],
+        ["serversFailDetail"] = ["Couldn't read the Bloodhold server list. {0}", "No se pudo leer la lista de servidores de Bloodhold. {0}", "Impossible de lire la liste des serveurs Bloodhold. {0}", "Die Bloodhold-Serverliste konnte nicht gelesen werden. {0}", "Не удалось прочитать список серверов Bloodhold. {0}"],
+        ["serversEmpty"] = ["The feed has no servers yet. Add an address below.", "El feed todavía no tiene servidores. Añade una dirección abajo.", "Le flux n'a pas encore de serveurs. Ajoute une adresse ci-dessous.", "Der Feed hat noch keine Server. Füge unten eine Adresse hinzu.", "В фиде пока нет серверов. Добавь адрес ниже."],
+        ["serversOnline"] = ["{0} online of {1} Bloodhold servers.", "{0} en línea de {1} servidores de Bloodhold.", "{0} en ligne sur {1} serveurs Bloodhold.", "{0} online von {1} Bloodhold-Servern.", "{0} в сети из {1} серверов Bloodhold."],
         ["serversAdded"] = ["{0} added on this PC.", "{0} añadidos en este PC.", "{0} ajoutés sur ce PC.", "{0} auf diesem PC hinzugefügt.", "{0} добавлено на этом ПК."],
         ["serverExists"] = ["That server is already in the list.", "Ese servidor ya está en la lista.", "Ce serveur est déjà dans la liste.", "Dieser Server ist schon in der Liste.", "Этот сервер уже в списке."],
         ["serverAddFail"] = ["That server could not be added.", "No se pudo añadir ese servidor.", "Ce serveur n'a pas pu être ajouté.", "Dieser Server konnte nicht hinzugefügt werden.", "Не удалось добавить этот сервер."],
@@ -348,6 +347,15 @@ public sealed class UiText : INotifyPropertyChanged
             "Laisse ceci activé. Coupe-le seulement si le flux est en panne et que tu as déjà le bon pack.",
             "Lass das an. Schalte es nur aus, wenn der Feed down ist und du schon das richtige Pack hast.",
             "Оставь включённым. Выключай только если сервер лежит и нужный пак уже стоит."],
+        ["reviewCheck"] = ["Show me what an update changes before installing it", "Mostrarme qué cambia una actualización antes de instalarla", "Me montrer ce qu'une mise à jour change avant de l'installer", "Vor der Installation zeigen, was ein Update ändert", "Показывать, что меняет обновление, перед установкой"],
+        ["reviewHelp"] = [
+            "Optional. Lists the files, their SHA-256 hashes and the signing key, then asks. Updates are always signed by the mod team and never install without a click.",
+            "Opcional. Muestra los archivos, sus hashes SHA-256 y la clave de firma, y luego pregunta. Las actualizaciones siempre van firmadas por el equipo del mod y nunca se instalan sin un clic.",
+            "Facultatif. Liste les fichiers, leurs hachages SHA-256 et la clé de signature, puis demande. Les mises à jour sont toujours signées par l'équipe du mod et ne s'installent jamais sans un clic.",
+            "Optional. Zeigt die Dateien, ihre SHA-256-Hashes und den Signaturschlüssel und fragt dann. Updates sind immer vom Mod-Team signiert und werden nie ohne Klick installiert.",
+            "Необязательно. Показывает файлы, их хеши SHA-256 и ключ подписи, затем спрашивает. Обновления всегда подписаны командой мода и не ставятся без клика."],
+        ["reviewTitle"] = ["Review this update", "Revisar esta actualización", "Vérifier cette mise à jour", "Dieses Update prüfen", "Проверить обновление"],
+        ["reviewAsk"] = ["Install it?", "¿Instalarla?", "L'installer ?", "Installieren?", "Установить?"],
         ["admin"] = ["ADMIN", "ADMIN", "ADMIN", "ADMIN", "АДМИН"],
         ["adminPasswordPh"] = ["Admin password", "Contraseña de admin", "Mot de passe admin", "Admin-Passwort", "Пароль админа"],
         ["logIn"] = ["LOG IN", "ENTRAR", "CONNEXION", "ANMELDEN", "ВОЙТИ"],
@@ -371,7 +379,7 @@ public sealed class UiText : INotifyPropertyChanged
             "Ein R2-Schlüssel ist auf diesem PC schon gespeichert. Füge nur einen neuen ein, um ihn zu ersetzen.",
             "Ключ R2 уже сохранён на этом ПК. Вставляй новый только чтобы заменить его."],
         ["r2Saved"] = ["R2 key saved on this PC.", "Clave R2 guardada en este PC.", "Clé R2 enregistrée sur ce PC.", "R2-Schlüssel auf diesem PC gespeichert.", "Ключ R2 сохранён на этом ПК."],
-        ["modpackMissing"] = ["CI Modpack was not found. Save the Steam folder first.", "No se encontró CI Modpack. Guarda primero la carpeta de Steam.", "CI Modpack est introuvable. Enregistre d'abord le dossier Steam.", "CI Modpack wurde nicht gefunden. Speichere zuerst den Steam-Ordner.", "CI Modpack не найден. Сначала сохрани папку Steam."],
+        ["modpackMissing"] = ["Bloodhold Event was not found. Save the Steam folder first.", "No se encontró Bloodhold Event. Guarda primero la carpeta de Steam.", "Bloodhold Event est introuvable. Enregistre d'abord le dossier Steam.", "Bloodhold Event wurde nicht gefunden. Speichere zuerst den Steam-Ordner.", "Bloodhold Event не найден. Сначала сохрани папку Steam."],
         ["liveFeedNow"] = ["Live feed is now {0}.", "La fuente en vivo ahora es {0}.", "Le flux en ligne est maintenant {0}.", "Der Live-Feed ist jetzt {0}.", "Живая лента теперь {0}."],
         ["uploadCancelled"] = ["Upload cancelled.", "Subida cancelada.", "Envoi annulé.", "Upload abgebrochen.", "Выгрузка отменена."],
         ["r2NeedBoth"] = ["Enter the R2 access key and secret. They stay on this PC.", "Escribe la clave de acceso y el secreto de R2. Se quedan en este PC.", "Saisis la clé d'accès et le secret R2. Ils restent sur ce PC.", "Gib den R2-Zugriffsschlüssel und das Geheimnis ein. Sie bleiben auf diesem PC.", "Введи ключ доступа и секрет R2. Они останутся на этом ПК."],
@@ -402,27 +410,19 @@ public sealed class UiText : INotifyPropertyChanged
             "Ce lanceur a été téléchargé tout seul. Indique le dossier où Steam est installé. Nous y trouverons Bannerlord et installerons le modpack.",
             "Dieser Launcher wurde einzeln heruntergeladen. Zeig auf den Ordner, in dem Steam installiert ist. Dort finden wir Bannerlord und installieren das Modpack.",
             "Этот лаунчер скачан отдельно. Укажи папку, где установлен Steam. Оттуда мы найдём Bannerlord и поставим модпак."],
-        ["setupWorkshopk"] = ["Download CI Modpack on Steam", "Descarga CI Modpack en Steam", "Télécharge CI Modpack sur Steam", "Lade CI Modpack auf Steam", "Скачай CI Modpack в Steam"],
-        ["setupWorkshop"] = [
-            "Get it from Steam first. This launcher updates that copy.",
-            "Consíguelo en Steam primero. Este lanzador actualiza esa copia.",
-            "Prends-le d'abord sur Steam. Ce lanceur met à jour cette copie.",
-            "Hol es zuerst von Steam. Dieser Launcher aktualisiert diese Kopie.",
-            "Сначала возьми его в Steam. Этот лаунчер обновляет эту копию."],
-        ["setupWorkshopLink"] = ["Open CI Modpack on Steam", "Abrir CI Modpack en Steam", "Ouvrir CI Modpack sur Steam", "CI Modpack auf Steam öffnen", "Открыть CI Modpack в Steam"],
         ["setupStep1k"] = ["Open the folder window", "Abre la ventana de carpetas", "Ouvre la fenêtre de dossiers", "Ordnerfenster öffnen", "Открой окно папки"],
         ["setupStep1"] = [
-            "Press the gold button. A folder window opens so you can point at Steam.",
-            "Pulsa el botón dorado. Se abre una ventana para que indiques Steam.",
-            "Appuie sur le bouton doré. Une fenêtre s'ouvre pour indiquer Steam.",
-            "Drück den goldenen Knopf. Ein Ordnerfenster öffnet sich, damit du Steam zeigen kannst.",
-            "Нажми золотую кнопку. Откроется окно, чтобы указать Steam."],
+            "Press the blue button. A folder window opens so you can point at Steam.",
+            "Pulsa el botón azul. Se abre una ventana para que indiques Steam.",
+            "Appuie sur le bouton bleu. Une fenêtre s'ouvre pour indiquer Steam.",
+            "Drück den blauen Knopf. Ein Ordnerfenster öffnet sich, damit du Steam zeigen kannst.",
+            "Нажми синюю кнопку. Откроется окно, чтобы указать Steam."],
         ["setupStep1Mac"] = [
-            "Press the gold button. Finder opens so you can point at Steam.",
-            "Pulsa el botón dorado. Se abre Finder para que indiques Steam.",
-            "Appuie sur le bouton doré. Le Finder s'ouvre pour indiquer Steam.",
-            "Drück den goldenen Knopf. Der Finder öffnet sich, damit du Steam zeigen kannst.",
-            "Нажми золотую кнопку. Откроется Finder, чтобы указать Steam."],
+            "Press the blue button. Finder opens so you can point at Steam.",
+            "Pulsa el botón azul. Se abre Finder para que indiques Steam.",
+            "Appuie sur le bouton bleu. Le Finder s'ouvre pour indiquer Steam.",
+            "Drück den blauen Knopf. Der Finder öffnet sich, damit du Steam zeigen kannst.",
+            "Нажми синюю кнопку. Откроется Finder, чтобы указать Steam."],
         ["setupStep2k"] = ["Pick the folder with steam.exe", "Elige la carpeta con steam.exe", "Choisis le dossier avec steam.exe", "Ordner mit steam.exe wählen", "Выбери папку со steam.exe"],
         ["setupStep2kLinux"] = ["Pick the folder with steam.sh", "Elige la carpeta con steam.sh", "Choisis le dossier avec steam.sh", "Ordner mit steam.sh wählen", "Выбери папку со steam.sh"],
         ["setupStep2kMac"] = ["Pick the Steam folder", "Elige la carpeta de Steam", "Choisis le dossier Steam", "Steam-Ordner wählen", "Выбери папку Steam"],

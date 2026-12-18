@@ -35,7 +35,7 @@ public static class SafePaths
             || parts.Any(part => part is "." or "..")
             || parts.Any(part => part.IndexOfAny(InvalidNameChars) >= 0))
         {
-            throw new ManifestException($"Destination must look like Modules/CI_EVENT, not '{path}'.");
+            throw new ManifestException($"Destination must look like Modules/BHMod, not '{path}'.");
         }
 
         return "Modules/" + parts[1];

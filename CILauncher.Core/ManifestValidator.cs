@@ -28,6 +28,10 @@ public static partial class ManifestValidator
         foreach (var file in manifest.Files)
         {
             file.Path = SafePaths.NormalizeModulePath(file.Path);
+            // Install cleanup deletes every unlisted file in each module a manifest names,
+            // so a feed may only ever name the modules this launcher manages.
+            if (!GameLocator.IsManaged(SafePaths.ModuleRoot(file.Path).Substring("Modules/".Length)))
+                throw new ManifestException($"This feed may only change {string.Join(" and ", GameLocator.ManagedModuleIds.Select(id => "Modules/" + id))}, not {file.Path}.");
             if (!paths.Add(file.Path))
                 throw new ManifestException($"Duplicate modpack path: {file.Path}");
             if (file.Size < 0 || file.Size > MaxFileBytes)
