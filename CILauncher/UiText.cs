@@ -206,12 +206,6 @@ public sealed class UiText : INotifyPropertyChanged
             "Tu as {0}. En ligne : {1}. Mets à jour avant de rejoindre.",
             "Du hast {0}. Live ist {1}. Aktualisiere, bevor du beitrittst.",
             "У тебя {0}. Сейчас в сети {1}. Обновись перед входом."],
-        ["pendingDetail"] = [
-            "Your files were checked. {0} of {1} need downloading ({2}); the rest stay as they are.",
-            "Se revisaron tus archivos. Hay que descargar {0} de {1} ({2}); el resto se queda como está.",
-            "Tes fichiers ont été vérifiés. {0} sur {1} sont à télécharger ({2}) ; les autres restent tels quels.",
-            "Deine Dateien wurden geprüft. {0} von {1} müssen geladen werden ({2}); der Rest bleibt, wie er ist.",
-            "Файлы проверены. Нужно скачать {0} из {1} ({2}); остальные остаются как есть."],
         ["newBuildDetail"] = ["There is a newer build of {0}. Update before you join.", "Hay una compilación más nueva de {0}. Actualiza antes de unirte.", "Il existe une version plus récente de {0}. Mets à jour avant de rejoindre.", "Es gibt einen neueren Build von {0}. Aktualisiere, bevor du beitrittst.", "Есть более новая сборка {0}. Обновись перед входом."],
         ["filesChanged"] = ["Files don't match", "Los archivos no coinciden", "Les fichiers ne correspondent pas", "Dateien stimmen nicht überein", "Файлы не совпадают"],
         ["filesChangedDetail"] = [
