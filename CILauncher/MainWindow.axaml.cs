@@ -23,6 +23,11 @@ public partial class MainWindow : Window
             await _viewModel.SettingsClosedAsync(true);
         };
         SettingsPane.Dismissed += (_, _) => _viewModel.HideSettingsPage();
+        SettingsPane.RemoveRequested += async (_, _) =>
+        {
+            _viewModel.HideSettingsPage();
+            await _viewModel.RemoveModsAsync();
+        };
         SettingsPane.ErrorChanged += (_, _) => SettingsFooterError.Text = SettingsPane.FormError;
         Loaded += async (_, _) => await _viewModel.StartAsync();
     }

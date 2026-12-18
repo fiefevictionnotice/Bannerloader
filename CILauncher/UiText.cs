@@ -112,6 +112,9 @@ public sealed class UiText : INotifyPropertyChanged
     public string PasswordLabel => Get("passwordLabel");
     public string PasswordHint => Get("passwordHint");
     public string Remove => Get("remove");
+    public string RemoveKicker => Get("removeKicker");
+    public string RemoveHelp => Get("removeHelp");
+    public string RemoveButton => Get("removeButton");
     public string SettingsTitle => Get("settingsTitle");
     public string SettingsLead => Get("settingsLead");
     public string FeedUrl => Get("feedUrl");
@@ -302,6 +305,23 @@ public sealed class UiText : INotifyPropertyChanged
         ["selectServer"] = ["Select a server.", "Elige un servidor.", "Choisis un serveur.", "Wähle einen Server.", "Выбери сервер."],
         ["passwordLabel"] = ["PASSWORD", "CONTRASEÑA", "MOT DE PASSE", "PASSWORT", "ПАРОЛЬ"],
         ["passwordHint"] = ["Leave empty if the server is open", "Déjalo vacío si el servidor es abierto", "Laisse vide si le serveur est ouvert", "Leer lassen, wenn der Server offen ist", "Оставь пустым, если сервер открыт"],
+        ["removeKicker"] = ["SWITCH TO WORKSHOP OR MANUAL", "CAMBIAR A WORKSHOP O MANUAL", "PASSER AU WORKSHOP OU AU MANUEL", "ZU WORKSHOP ODER MANUELL WECHSELN", "ПЕРЕЙТИ НА WORKSHOP ИЛИ РУЧНУЮ УСТАНОВКУ"],
+        ["removeHelp"] = [
+            "Deletes this launcher's copy of Bloodhold Event and Bloodhold Armory from your Modules folder. Do this before you use the Steam Workshop version, or the game keeps loading the copy in Modules. Workshop files are not touched.",
+            "Borra la copia de Bloodhold Event y Bloodhold Armory que este launcher puso en tu carpeta Modules. Hazlo antes de usar la versión de Steam Workshop, o el juego seguirá cargando la copia de Modules. No se tocan los archivos de Workshop.",
+            "Supprime la copie de Bloodhold Event et Bloodhold Armory que ce launcher a placée dans ton dossier Modules. Fais-le avant d'utiliser la version du Steam Workshop, sinon le jeu continue de charger la copie de Modules. Les fichiers du Workshop ne sont pas touchés.",
+            "Löscht die Kopie von Bloodhold Event und Bloodhold Armory, die dieser Launcher in deinen Modules-Ordner gelegt hat. Mach das, bevor du die Steam-Workshop-Version nutzt, sonst lädt das Spiel weiter die Kopie in Modules. Workshop-Dateien bleiben unberührt.",
+            "Удаляет копию Bloodhold Event и Bloodhold Armory, которую этот лаунчер положил в папку Modules. Сделай это перед переходом на версию из Steam Workshop, иначе игра продолжит загружать копию из Modules. Файлы Workshop не затрагиваются."],
+        ["removeButton"] = ["REMOVE BLOODHOLD MODS", "QUITAR MODS BLOODHOLD", "RETIRER LES MODS BLOODHOLD", "BLOODHOLD-MODS ENTFERNEN", "УДАЛИТЬ МОДЫ BLOODHOLD"],
+        ["removeTitle"] = ["Remove Bloodhold mods", "Quitar mods Bloodhold", "Retirer les mods Bloodhold", "Bloodhold-Mods entfernen", "Удалить моды Bloodhold"],
+        ["removeAsk"] = [
+            "Delete these folders and everything in them? You can download them again from this launcher at any time.",
+            "¿Borrar estas carpetas y todo su contenido? Puedes volver a descargarlas desde este launcher cuando quieras.",
+            "Supprimer ces dossiers et tout leur contenu ? Tu peux les retélécharger depuis ce launcher à tout moment.",
+            "Diese Ordner mit allem Inhalt löschen? Du kannst sie jederzeit wieder über diesen Launcher laden.",
+            "Удалить эти папки со всем содержимым? Их можно снова скачать через этот лаунчер в любой момент."],
+        ["removeGameOpen"] = ["Close Bannerlord first, then try again.", "Cierra Bannerlord primero y vuelve a intentarlo.", "Ferme d'abord Bannerlord, puis réessaie.", "Schließe zuerst Bannerlord und versuche es dann erneut.", "Сначала закрой Bannerlord, затем попробуй снова."],
+        ["removeNothing"] = ["There is no Bloodhold copy in your Modules folder.", "No hay copia de Bloodhold en tu carpeta Modules.", "Il n'y a pas de copie de Bloodhold dans ton dossier Modules.", "In deinem Modules-Ordner liegt keine Bloodhold-Kopie.", "В папке Modules нет копии Bloodhold."],
         ["remove"] = ["REMOVE", "QUITAR", "RETIRER", "ENTFERNEN", "УДАЛИТЬ"],
         ["joinSelect"] = ["Select a server. Bannerlord opens straight into it.", "Elige un servidor. Bannerlord se abre directamente en él.", "Choisis un serveur. Bannerlord s'ouvre directement dessus.", "Wähle einen Server. Bannerlord öffnet sich direkt dort.", "Выбери сервер. Bannerlord откроется сразу на нём."],
         ["joinOffline"] = ["{0} is offline. It has to be running before Bannerlord can join it.", "{0} está desconectado. Tiene que estar en marcha para que Bannerlord pueda unirse.", "{0} est hors ligne. Il doit tourner avant que Bannerlord puisse le rejoindre.", "{0} ist offline. Er muss laufen, bevor Bannerlord beitreten kann.", "{0} не в сети. Он должен работать, чтобы Bannerlord мог зайти."],

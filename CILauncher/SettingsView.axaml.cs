@@ -12,6 +12,7 @@ public partial class SettingsView : System.Windows.Controls.UserControl
     public event EventHandler? Saved;
     public event EventHandler? Dismissed;
     public event EventHandler? ErrorChanged;
+    public event EventHandler? RemoveRequested;
 
     public SettingsView()
     {
@@ -64,6 +65,8 @@ public partial class SettingsView : System.Windows.Controls.UserControl
         if (!string.IsNullOrWhiteSpace(dialog.SelectedPath))
             SteamBox.Text = dialog.SelectedPath;
     }
+
+    private void OnRemove(object sender, RoutedEventArgs e) => RemoveRequested?.Invoke(this, EventArgs.Empty);
 
     public void Dismiss() => Dismissed?.Invoke(this, EventArgs.Empty);
 

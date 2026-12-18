@@ -171,6 +171,43 @@ public class LauncherTests
     }
 
     [Fact]
+    public void Remove_deletes_only_the_two_bloodhold_folders_and_the_record()
+    {
+        var game = Path.Combine(Path.GetTempPath(), "bml-remove-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(game, "bin", "Win64_Shipping_Client"));
+            File.WriteAllText(Path.Combine(game, "bin", "Win64_Shipping_Client", "Bannerlord.exe"), "");
+            foreach (var module in new[] { "Native", "BHMod", "BH.Armory", "OtherMod" })
+            {
+                Directory.CreateDirectory(Path.Combine(game, "Modules", module, "sub"));
+                File.WriteAllText(Path.Combine(game, "Modules", module, "SubModule.xml"), "<Module/>");
+                File.WriteAllText(Path.Combine(game, "Modules", module, "sub", "data.bin"), "12345");
+            }
+            File.SetAttributes(Path.Combine(game, "Modules", "BHMod", "sub", "data.bin"), FileAttributes.ReadOnly);
+            InstallRecordStore.Save(new InstallRecord { Version = "v1", GamePath = game, Files = { new RecordedFile { Path = "Modules/BHMod/SubModule.xml", Size = 9, Sha256 = "aa" } } });
+            Assert.True(GameLocator.IsGameRoot(game));
+
+            var result = ModpackRemover.Remove(game);
+
+            Assert.Equal(4, result.Files);
+            Assert.Equal(2, result.Folders.Count);
+            Assert.False(Directory.Exists(Path.Combine(game, "Modules", "BHMod")));
+            Assert.False(Directory.Exists(Path.Combine(game, "Modules", "BH.Armory")));
+            Assert.True(File.Exists(Path.Combine(game, "Modules", "Native", "sub", "data.bin")));
+            Assert.True(File.Exists(Path.Combine(game, "Modules", "OtherMod", "sub", "data.bin")));
+            Assert.Null(InstallRecordStore.TryLoad(game));
+            Assert.Empty(ModpackRemover.Existing(game));
+        }
+        finally
+        {
+            if (File.Exists(InstallRecordStore.PathFor(game)))
+                File.Delete(InstallRecordStore.PathFor(game));
+            if (Directory.Exists(game))
+                Directory.Delete(game, true);
+        }
+    }
+    [Fact]
     public void Update_counts_only_the_files_the_install_lacks()
     {
         var record = new InstallRecord { Files = { new RecordedFile { Path = "Modules/A/a.dll", Size = 10, Sha256 = "AA" }, new RecordedFile { Path = "Modules/A/b.dll", Size = 20, Sha256 = "bb" } } };

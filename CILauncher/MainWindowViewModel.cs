@@ -379,6 +379,47 @@ public sealed class MainWindowViewModel : Observable
         await CheckAsync().ConfigureAwait(true);
     }
 
+    /// <summary>Settings page: delete the launcher's copy of both mods so a Workshop or manual copy is used.</summary>
+    public async Task RemoveModsAsync()
+    {
+        if (!GameLocator.IsGameRoot(Settings.GamePath))
+        {
+            System.Windows.MessageBox.Show(T("selectSteamFirst"), T("removeTitle"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            return;
+        }
+
+        if (GameLauncher.IsBannerlordRunning())
+        {
+            System.Windows.MessageBox.Show(T("removeGameOpen"), T("removeTitle"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        var folders = ModpackRemover.Existing(Settings.GamePath!);
+        if (folders.Count == 0)
+        {
+            System.Windows.MessageBox.Show(T("removeNothing"), T("removeTitle"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+            return;
+        }
+
+        var answer = System.Windows.MessageBox.Show(
+            T("removeAsk") + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, folders),
+            T("removeTitle"),
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning,
+            System.Windows.MessageBoxResult.No);
+        if (answer != System.Windows.MessageBoxResult.Yes)
+            return;
+
+        await RunAsync(async cancellationToken =>
+        {
+            ShowWorking(T("working"), T("workingDetail"));
+            var gamePath = Settings.GamePath!;
+            var result = await Task.Run(() => ModpackRemover.Remove(gamePath), cancellationToken).ConfigureAwait(true);
+            _record = null;
+            Log.Info($"removed the launcher's mods: {result.Files} files, {result.Bytes} bytes, {result.Folders.Count} folders");
+            await RefreshAsync(cancellationToken).ConfigureAwait(true);
+        }).ConfigureAwait(true);
+    }
     public void Cancel() => _operation?.Cancel();
 
     private Task CheckAsync() => RunAsync(async cancellationToken =>

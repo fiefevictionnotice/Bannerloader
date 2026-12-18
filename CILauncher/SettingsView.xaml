@@ -36,6 +36,14 @@
                 </StackPanel>
             </Border>
 
+            <Border Style="{StaticResource Card}" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=RemoveKicker}" Style="{StaticResource Kicker}"/>
+                    <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=RemoveHelp}" Style="{StaticResource Body}" FontSize="13" LineHeight="18" Margin="0,8,0,10"/>
+                    <Button x:Name="RemoveButton" Style="{StaticResource Ghost}" MinWidth="220" Height="38" HorizontalAlignment="Left" Click="OnRemove"
+                            Content="{Binding Source={x:Static local:UiText.S}, Path=RemoveButton}"/>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Padding="16" Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock Text="{Binding Source={x:Static local:UiText.S}, Path=FeedUrl}" Style="{StaticResource Kicker}"/>
