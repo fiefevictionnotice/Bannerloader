@@ -15,6 +15,7 @@ The license covers the launcher only. The mods it downloads (Bloodhold Event, Bl
 The launcher reads `manifest.json` and `manifest.json.sig` from `https://pub-4311a9e777e54f76b3cf147522a9d6e7.r2.dev/bloodhold/` (a Cloudflare R2 bucket), checks the signature, then installs both mods into `Modules\BHMod` and `Modules\BH.Armory` and verifies each file's SHA-256. Play stays blocked until everything matches.
 
 - **No Workshop step.** The game loads the copy in `Modules` even when the player is subscribed, so Workshop folders are only read, never written.
+- **Switch to the Workshop copy.** When both Workshop items are downloaded and hold the live release, the launcher offers to remove its own copy from `Modules` so Steam keeps the mods up to date. It checks the Workshop copy again before it deletes anything. Settings has the same removal as a button.
 - **Reuses what's there.** Files with the same name, size and hash in a Workshop copy or the old HCA/HRBH mods are copied instead of downloaded.
 - **Adopts a manual install.** If the right version is already in `Modules`, the launcher hashes it and keeps it when every file matches.
 - **Dropped connections** are retried five times and carry on from the last byte. Stopping and starting again also carries on.

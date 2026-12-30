@@ -176,8 +176,17 @@ public static class GameLauncher
         }
     }
 
+    /// <summary>
+    /// For tests only: stands in for the look at the process list, so a test in a fake Steam folder neither
+    /// depends on nor closes a real game that happens to be open. Nothing in the launcher sets it.
+    /// </summary>
+    internal static Func<bool>? RunningProbe;
+
     public static bool IsBannerlordRunning()
     {
+        if (RunningProbe != null)
+            return RunningProbe();
+
         foreach (var name in ProcessNames)
         {
             Process[] found;

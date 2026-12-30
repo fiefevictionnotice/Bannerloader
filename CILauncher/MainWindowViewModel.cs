@@ -23,6 +23,7 @@ public sealed class MainWindowViewModel : Observable
     private string? _checkError;
     private bool? _filesIntact;
     private bool _justLaunched;
+    private WorkshopState _workshop = WorkshopState.None;
 
     public MainWindowViewModel()
     {
@@ -60,6 +61,12 @@ public sealed class MainWindowViewModel : Observable
         });
         JoinCommand = new AsyncCommand(JoinAsync);
         UseSuggestedSteamCommand = new AsyncCommand(UseSuggestedSteamAsync);
+        UseWorkshopCommand = new AsyncCommand(SwitchToWorkshopAsync);
+        KeepLauncherCopyCommand = new AsyncCommand(() =>
+        {
+            KeepLauncherCopy();
+            return Task.CompletedTask;
+        });
     }
 
     public Func<Task>? Browse { get; set; }
@@ -77,6 +84,8 @@ public sealed class MainWindowViewModel : Observable
     public ICommand RemoveServerCommand { get; }
     public ICommand JoinCommand { get; }
     public ICommand UseSuggestedSteamCommand { get; }
+    public ICommand UseWorkshopCommand { get; }
+    public ICommand KeepLauncherCopyCommand { get; }
 
     private string _headline = "";
     private string _detail = "";
@@ -118,6 +127,8 @@ public sealed class MainWindowViewModel : Observable
     private bool _showSetup;
     private bool _hasSuggestedSteam;
     private bool _hasSetupError;
+    private bool _showWorkshopOffer;
+    private string _workshopOfferText = "";
     private string? _setupRawError;
     private string _suggestedSteamText = "";
     private string _setupError = "";
@@ -211,6 +222,10 @@ public sealed class MainWindowViewModel : Observable
     public bool HasSetupError { get => _hasSetupError; private set => Set(ref _hasSetupError, value); }
     public string SuggestedSteamText { get => _suggestedSteamText; private set => Set(ref _suggestedSteamText, value); }
     public string SetupError { get => _setupError; private set => Set(ref _setupError, value); }
+
+    /// <summary>The banner that offers to drop the launcher's copy once the Workshop copy is the live release.</summary>
+    public bool ShowWorkshopOffer { get => _showWorkshopOffer; private set => Set(ref _showWorkshopOffer, value); }
+    public string WorkshopOfferText { get => _workshopOfferText; private set => Set(ref _workshopOfferText, value); }
 
     public void ShowSettingsPage()
     {
@@ -420,6 +435,41 @@ public sealed class MainWindowViewModel : Observable
             await RefreshAsync(cancellationToken).ConfigureAwait(true);
         }).ConfigureAwait(true);
     }
+
+    /// <summary>
+    /// The banner's button: delete the launcher's copy so the game loads the Steam Workshop copy. Checks the
+    /// Workshop copy again first and deletes nothing unless it is complete and on the live version.
+    /// </summary>
+    public Task SwitchToWorkshopAsync() => RunAsync(async cancellationToken =>
+    {
+        if (!GameLocator.IsGameRoot(Settings.GamePath))
+            return;
+        if (GameLauncher.IsBannerlordRunning())
+            throw new InvalidOperationException(T("removeGameOpen"));
+
+        ShowWorking(T("working"), T("workingDetail"));
+        await RefreshAsync(cancellationToken).ConfigureAwait(true);
+        if (_manifest == null || !_workshop.MatchesLive)
+        {
+            Log.Info("switch to Workshop refused: " + (_workshop.Mismatch ?? "feed not reached"));
+            throw new InvalidOperationException(T("workshopNotReady"));
+        }
+
+        var gamePath = Settings.GamePath!;
+        var result = await Task.Run(() => ModpackRemover.Remove(gamePath), cancellationToken).ConfigureAwait(true);
+        _record = null;
+        Log.Info($"switched to the Workshop copy {_workshop.Event?.Version}: removed {result.Files} files, {result.Bytes} bytes, {result.Folders.Count} folders from Modules");
+        await RefreshAsync(cancellationToken).ConfigureAwait(true);
+    });
+
+    private void KeepLauncherCopy()
+    {
+        Settings.WorkshopOfferDismissed = true;
+        LauncherSettingsStore.Save(Settings);
+        ShowWorkshopOffer = false;
+        Log.Info("Workshop switch declined; not offered again");
+    }
+
     public void Cancel() => _operation?.Cancel();
 
     private Task CheckAsync() => RunAsync(async cancellationToken =>
@@ -438,7 +488,7 @@ public sealed class MainWindowViewModel : Observable
     /// </summary>
     private async Task AdoptExistingInstallAsync(CancellationToken cancellationToken)
     {
-        if (_manifest == null || _record != null || !GameLocator.IsGameRoot(Settings.GamePath))
+        if (_manifest == null || _record != null || !GameLocator.IsGameRoot(Settings.GamePath) || UsingWorkshop())
             return;
         if (!string.Equals(InstalledModpackVersion(), _manifest.Version, StringComparison.Ordinal))
             return;
@@ -586,6 +636,7 @@ public sealed class MainWindowViewModel : Observable
             _checkSucceeded = false;
             _feedTimedOut = false;
             _checkError = null;
+            await InspectWorkshopAsync().ConfigureAwait(true);
             _checkCompleted = true;
             return;
         }
@@ -618,9 +669,40 @@ public sealed class MainWindowViewModel : Observable
         }
         finally
         {
+            await InspectWorkshopAsync().ConfigureAwait(true);
             _checkCompleted = true;
         }
     }
+
+    private async Task InspectWorkshopAsync()
+    {
+        var gamePath = Settings.GamePath;
+        var steamPath = Settings.SteamPath;
+        var manifest = _checkSucceeded ? _manifest : null;
+        try
+        {
+            _workshop = GameLocator.IsGameRoot(gamePath)
+                ? await Task.Run(() => WorkshopCopy.Inspect(gamePath!, steamPath, manifest)).ConfigureAwait(true)
+                : WorkshopState.None;
+        }
+        catch (Exception ex)
+        {
+            _workshop = WorkshopState.None;
+            Log.Error("workshop check", ex);
+        }
+
+        if (!UsingWorkshop())
+            return;
+        // Steam owns these files. A record left from an old launcher install says nothing about them.
+        _record = null;
+        _filesIntact = null;
+    }
+
+    /// <summary>No copy in Modules and both Workshop items on this PC: the game loads the Workshop copy.</summary>
+    private bool UsingWorkshop()
+        => _workshop.Subscribed
+           && GameLocator.IsGameRoot(Settings.GamePath)
+           && ModpackRemover.Existing(Settings.GamePath!).Count == 0;
 
     private async Task RunAsync(Func<CancellationToken, Task> work)
     {
@@ -742,6 +824,7 @@ public sealed class MainWindowViewModel : Observable
         PrimaryLabel = T("cancel");
         PrimaryEnabled = true;
         SideEnabled = false;
+        ShowWorkshopOffer = false;
         Notify(nameof(CanJoin), nameof(CanRemoveServer), nameof(JoinHint));
     }
 
@@ -790,9 +873,18 @@ public sealed class MainWindowViewModel : Observable
         }
 
         SideEnabled = true;
+        var workshop = UsingWorkshop();
+        WorkshopOfferText = T("workshopOffer", _manifest?.Version ?? "");
+        ShowWorkshopOffer = _checkSucceeded
+                            && _manifest != null
+                            && _workshop.MatchesLive
+                            && !workshop
+                            && !Settings.WorkshopOfferDismissed
+                            && decision.Block != PlayBlock.AlreadyRunning;
         (_action, PrimaryLabel) = decision.Block switch
         {
             PlayBlock.None => (UiAction.Play, T("play")),
+            PlayBlock.UpdateRequired or PlayBlock.FilesChanged when workshop => (UiAction.Update, T("download")),
             PlayBlock.NotInstalled => (UiAction.Update, T("download")),
             PlayBlock.UpdateRequired => (UiAction.Update, T("update")),
             PlayBlock.FilesChanged when _record == null && _checkSucceeded => (UiAction.Update, T("checkFiles")),
@@ -826,7 +918,7 @@ public sealed class MainWindowViewModel : Observable
             Busy = false,
             GameRunning = GameLauncher.IsBannerlordRunning(),
             JustLaunched = _justLaunched,
-            ArmoryInstalled = !GameLocator.IsGameRoot(Settings.GamePath) || GameLocator.HasArmory(Settings.GamePath!),
+            ArmoryInstalled = !GameLocator.IsGameRoot(Settings.GamePath) || GameLocator.HasArmory(Settings.GamePath!) || UsingWorkshop(),
             SameBuild = _record == null || _manifest == null || InstallRecordStore.MatchesFeed(_record, _manifest)
         });
     }
@@ -878,7 +970,7 @@ public sealed class MainWindowViewModel : Observable
 
         if (home == null)
         {
-            FoundText = T("foundNotInstalled");
+            FoundText = T(UsingWorkshop() ? "foundWorkshop" : "foundNotInstalled");
             return;
         }
 
@@ -913,11 +1005,14 @@ public sealed class MainWindowViewModel : Observable
     {
         if (!GameLocator.IsGameRoot(Settings.GamePath))
             return null;
-        return GameLocator.LocateModpack(Settings.GamePath!)?.Module.Version;
+        var local = GameLocator.LocateModpack(Settings.GamePath!)?.Module.Version;
+        return local ?? (UsingWorkshop() ? _workshop.Event?.Version : null);
     }
 
     private bool? FilesLookIntact()
     {
+        if (UsingWorkshop())
+            return _manifest == null || !_checkSucceeded ? null : _workshop.MatchesLive;
         if (_filesIntact == false)
             return false;
         if (_manifest != null && InstalledModpackVersion() != null && _record == null)
@@ -1137,6 +1232,19 @@ public sealed class MainWindowViewModel : Observable
     {
         var installed = InstalledModpackVersion();
         var remote = _manifest?.Version ?? "";
+        if (UsingWorkshop())
+        {
+            switch (decision.Block)
+            {
+                case PlayBlock.UpdateRequired:
+                    return (T("workshopBehind"), T("workshopBehindDetail", installed ?? "", remote));
+                case PlayBlock.FilesChanged when _checkSucceeded:
+                    return (T("workshopIncomplete"), T("workshopIncompleteDetail", remote));
+                case PlayBlock.None when _checkSucceeded:
+                    return (T("ready"), T("workshopReadyDetail", remote));
+            }
+        }
+
         return decision.Block switch
         {
             PlayBlock.Busy => (T("working"), T("workingDetail")),

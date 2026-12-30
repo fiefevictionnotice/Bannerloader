@@ -10,7 +10,7 @@
     <RootNamespace>CILauncher</RootNamespace>
     <AssemblyName>BannerloaderModManager</AssemblyName>
     <Product>Bannerloader Mod Manager</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationTitle>Bannerloader Mod Manager</ApplicationTitle>
     <StartupObject>CILauncher.Program</StartupObject>
     <Deterministic>true</Deterministic>

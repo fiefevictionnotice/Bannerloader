@@ -11,6 +11,8 @@ public sealed class LauncherSettings
     public bool RequireOnlineCheck { get; set; } = true;
     /// <summary>Opt-in. Shows what an update changes and asks before anything is downloaded.</summary>
     public bool ReviewUpdates { get; set; }
+    /// <summary>The player chose to keep the launcher's copy, so the Workshop switch is not offered again.</summary>
+    public bool WorkshopOfferDismissed { get; set; }
     public List<string> SelectedModuleIds { get; set; } = new();
     public List<string> FavouriteModuleIds { get; set; } = new();
     public string Language { get; set; } = "en";

@@ -115,6 +115,9 @@ public sealed class UiText : INotifyPropertyChanged
     public string RemoveKicker => Get("removeKicker");
     public string RemoveHelp => Get("removeHelp");
     public string RemoveButton => Get("removeButton");
+    public string WorkshopOfferKicker => Get("workshopOfferKicker");
+    public string WorkshopUse => Get("workshopUse");
+    public string WorkshopKeep => Get("workshopKeep");
     public string SettingsTitle => Get("settingsTitle");
     public string SettingsLead => Get("settingsLead");
     public string FeedUrl => Get("feedUrl");
@@ -322,6 +325,42 @@ public sealed class UiText : INotifyPropertyChanged
             "Удалить эти папки со всем содержимым? Их можно снова скачать через этот лаунчер в любой момент."],
         ["removeGameOpen"] = ["Close Bannerlord first, then try again.", "Cierra Bannerlord primero y vuelve a intentarlo.", "Ferme d'abord Bannerlord, puis réessaie.", "Schließe zuerst Bannerlord und versuche es dann erneut.", "Сначала закрой Bannerlord, затем попробуй снова."],
         ["removeNothing"] = ["There is no Bloodhold copy in your Modules folder.", "No hay copia de Bloodhold en tu carpeta Modules.", "Il n'y a pas de copie de Bloodhold dans ton dossier Modules.", "In deinem Modules-Ordner liegt keine Bloodhold-Kopie.", "В папке Modules нет копии Bloodhold."],
+        ["workshopOfferKicker"] = ["STEAM WORKSHOP VERSION FOUND", "VERSIÓN DE STEAM WORKSHOP ENCONTRADA", "VERSION STEAM WORKSHOP TROUVÉE", "STEAM-WORKSHOP-VERSION GEFUNDEN", "НАЙДЕНА ВЕРСИЯ ИЗ STEAM WORKSHOP"],
+        ["workshopOffer"] = [
+            "You are subscribed to both Bloodhold mods on the Steam Workshop, and that copy is the live version {0}. The game still loads this launcher's copy from Modules. Remove the launcher's copy so Steam keeps the mods up to date from now on?",
+            "Estás suscrito a los dos mods de Bloodhold en Steam Workshop y esa copia es la versión en vivo {0}. El juego sigue cargando la copia de este launcher en Modules. ¿Quitar la copia del launcher para que Steam mantenga los mods al día a partir de ahora?",
+            "Tu es abonné aux deux mods Bloodhold sur le Steam Workshop et cette copie est la version en ligne {0}. Le jeu charge encore la copie de ce launcher dans Modules. Retirer la copie du launcher pour que Steam tienne les mods à jour désormais ?",
+            "Du hast beide Bloodhold-Mods im Steam Workshop abonniert, und diese Kopie ist die Live-Version {0}. Das Spiel lädt noch die Kopie dieses Launchers aus Modules. Die Kopie des Launchers entfernen, damit Steam die Mods ab jetzt aktuell hält?",
+            "Ты подписан на оба мода Bloodhold в Steam Workshop, и эта копия совпадает с живой версией {0}. Игра всё ещё загружает копию этого лаунчера из Modules. Удалить копию лаунчера, чтобы дальше моды обновлял Steam?"],
+        ["workshopUse"] = ["USE WORKSHOP VERSION", "USAR VERSIÓN DE WORKSHOP", "UTILISER LA VERSION WORKSHOP", "WORKSHOP-VERSION NUTZEN", "ИСПОЛЬЗОВАТЬ ВЕРСИЮ WORKSHOP"],
+        ["workshopKeep"] = ["KEEP LAUNCHER COPY", "MANTENER COPIA DEL LAUNCHER", "GARDER LA COPIE DU LAUNCHER", "LAUNCHER-KOPIE BEHALTEN", "ОСТАВИТЬ КОПИЮ ЛАУНЧЕРА"],
+        ["workshopNotReady"] = [
+            "The Steam Workshop copy is not complete or not on the live version yet. Nothing was removed.",
+            "La copia de Steam Workshop aún no está completa o no es la versión en vivo. No se ha quitado nada.",
+            "La copie du Steam Workshop n'est pas encore complète ou pas à la version en ligne. Rien n'a été retiré.",
+            "Die Steam-Workshop-Kopie ist noch nicht vollständig oder nicht auf der Live-Version. Es wurde nichts entfernt.",
+            "Копия из Steam Workshop ещё не полная или не совпадает с живой версией. Ничего не удалено."],
+        ["workshopReadyDetail"] = [
+            "Your Steam Workshop copy matches {0}. Steam keeps it up to date. You can join.",
+            "Tu copia de Steam Workshop coincide con {0}. Steam la mantiene al día. Puedes unirte.",
+            "Ta copie du Steam Workshop correspond à {0}. Steam la tient à jour. Tu peux rejoindre.",
+            "Deine Steam-Workshop-Kopie entspricht {0}. Steam hält sie aktuell. Du kannst beitreten.",
+            "Твоя копия из Steam Workshop совпадает с {0}. Steam сам её обновляет. Можно заходить."],
+        ["workshopBehind"] = ["Workshop copy is behind", "La copia de Workshop está atrasada", "La copie Workshop est en retard", "Workshop-Kopie ist veraltet", "Копия Workshop устарела"],
+        ["workshopBehindDetail"] = [
+            "Your Steam Workshop copy is {0}. Live is {1}. Restart Steam so it updates the mods, then open this launcher again. Or press Download to install {1} with this launcher.",
+            "Tu copia de Steam Workshop es {0}. En vivo está {1}. Reinicia Steam para que actualice los mods y vuelve a abrir este launcher. O pulsa Descargar para instalar {1} con este launcher.",
+            "Ta copie du Steam Workshop est en {0}. En ligne : {1}. Redémarre Steam pour qu'il mette les mods à jour, puis rouvre ce launcher. Ou appuie sur Télécharger pour installer {1} avec ce launcher.",
+            "Deine Steam-Workshop-Kopie ist {0}. Live ist {1}. Starte Steam neu, damit es die Mods aktualisiert, und öffne diesen Launcher erneut. Oder drücke Herunterladen, um {1} mit diesem Launcher zu installieren.",
+            "Твоя копия из Steam Workshop — {0}. Сейчас в сети {1}. Перезапусти Steam, чтобы он обновил моды, и открой лаунчер снова. Или нажми «Скачать», чтобы установить {1} через этот лаунчер."],
+        ["workshopIncomplete"] = ["Workshop copy is not complete", "La copia de Workshop no está completa", "La copie Workshop n'est pas complète", "Workshop-Kopie ist unvollständig", "Копия Workshop неполная"],
+        ["workshopIncompleteDetail"] = [
+            "Steam has not finished downloading the Workshop mods. Let it finish, then open this launcher again. Or press Download to install {0} with this launcher.",
+            "Steam no ha terminado de descargar los mods de Workshop. Deja que termine y vuelve a abrir este launcher. O pulsa Descargar para instalar {0} con este launcher.",
+            "Steam n'a pas fini de télécharger les mods du Workshop. Laisse-le finir, puis rouvre ce launcher. Ou appuie sur Télécharger pour installer {0} avec ce launcher.",
+            "Steam hat die Workshop-Mods noch nicht fertig geladen. Lass es fertig werden und öffne diesen Launcher erneut. Oder drücke Herunterladen, um {0} mit diesem Launcher zu installieren.",
+            "Steam ещё не докачал моды из Workshop. Дождись окончания и открой лаунчер снова. Или нажми «Скачать», чтобы установить {0} через этот лаунчер."],
+        ["foundWorkshop"] = ["Bannerlord found. Bloodhold Event comes from the Steam Workshop.", "Bannerlord encontrado. Bloodhold Event viene de Steam Workshop.", "Bannerlord trouvé. Bloodhold Event vient du Steam Workshop.", "Bannerlord gefunden. Bloodhold Event kommt aus dem Steam Workshop.", "Bannerlord найден. Bloodhold Event берётся из Steam Workshop."],
         ["remove"] = ["REMOVE", "QUITAR", "RETIRER", "ENTFERNEN", "УДАЛИТЬ"],
         ["joinSelect"] = ["Select a server. Bannerlord opens straight into it.", "Elige un servidor. Bannerlord se abre directamente en él.", "Choisis un serveur. Bannerlord s'ouvre directement dessus.", "Wähle einen Server. Bannerlord öffnet sich direkt dort.", "Выбери сервер. Bannerlord откроется сразу на нём."],
         ["joinOffline"] = ["{0} is offline. It has to be running before Bannerlord can join it.", "{0} está desconectado. Tiene que estar en marcha para que Bannerlord pueda unirse.", "{0} est hors ligne. Il doit tourner avant que Bannerlord puisse le rejoindre.", "{0} ist offline. Er muss laufen, bevor Bannerlord beitreten kann.", "{0} не в сети. Он должен работать, чтобы Bannerlord мог зайти."],
